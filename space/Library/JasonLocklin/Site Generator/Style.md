@@ -52,11 +52,15 @@ header .site, h1 { background-image: repeating-linear-gradient(transparent 0 2px
 blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--muted); }
 hr { border: 0; border-top: 1px solid var(--rule); }
 img { display: block; width: auto; height: auto; max-height: 20rem; margin: 1.5rem 0; }
-/* The portraits: a light warm tint and faint scan lines (the mask lets the page show through every third row) */
+/* The portraits as a small CRT screen: a light warm tint, a tube's curved corners, and two masks that let
+   the page show through: faint scan lines on every third row, and darker edges like a tube's vignette */
 img[src*="images/profile"] {
   filter: sepia(.35) saturate(1.4) brightness(.95);
-  mask-image: repeating-linear-gradient(#000 0 2px, rgb(0 0 0 / .8) 2px 3px);
-  border-radius: 6px;
+  border-radius: 14% / 12%;
+  mask-image:
+    repeating-linear-gradient(#000 0 2px, rgb(0 0 0 / .8) 2px 3px),
+    radial-gradient(ellipse at center, #000 55%, rgb(0 0 0 / .55) 100%);
+  mask-composite: intersect;
 }
 pre, code { font: inherit; }
 code { color: var(--accent); }
