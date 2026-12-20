@@ -21,6 +21,7 @@ no JavaScript, no web fonts and no requests to other sites.
 | `space/_site/` | The built site (not in git) |
 | `Caddyfile` | A preview server for the built site |
 | `tools/check_site.py` | Checks the built site for broken links and a broken feed |
+| `tools/crt_image.py`, `portraits/` | Gives a picture the CRT look (tint, curved corners, scan lines); the portraits' originals |
 | `tools/hooks/post-commit` | Copies the built site to the web server after a commit, if `.env` says where |
 
 ## Writing a page
@@ -48,10 +49,21 @@ mastodon: https://mastodon.social/@example/1234567890
 - **Links** to pages and files are wiki links: `[[Pages/R language|R]]`, `[[Jason_Locklin_Resume.pdf|résumé]]`. Use
   Markdown links only for other sites. Pictures: `![Alt text](images/name.png)`.
 - The file name becomes the address: `Pages/R language` is `/pages/r-language.html`.
-- **New links on the home page**: email, GitHub, LinkedIn, Google Scholar, ORCID and ResearchGate links get their icon
-  from the stylesheet, by address. Other links need no extra work.
+- **A link with an icon**, on any page: `${ssg.iconLink("GitHub", "https://github.com/JasonLocklin")}`. The icon is
+  `space/images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with `fill="#ffb000"`.
 
 The generator's `Unsupported` page lists the other rules.
+
+## Pictures with the CRT look
+
+The portraits' CRT look is in the picture files, not in the CSS. To give another picture the same look:
+
+```sh
+uv run --no-project --with pillow --with numpy python tools/crt_image.py original.jpg space/images/name.webp 240
+```
+
+The last number is the height the page shows the picture at, in CSS pixels; leave it out if the page shows it at its own
+size. Keep the original outside `space/` (like `portraits/`), so it is not published.
 
 ## Building
 

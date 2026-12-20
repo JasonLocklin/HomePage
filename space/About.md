@@ -4,7 +4,7 @@ date: 2019-02-28
 feed: false
 description: "Current work of Jason Locklin and contact info."
 ---
-![Charcoal drawing of a man looking at figures and data](images/profile2.jpg)
+![Charcoal drawing of a man looking at figures and data](images/profile2.webp)
 
 "Let the Dataset Change your Mindset" guides my approach to research and organizational transformation. I've found that the most impactful research begins with curiosity - asking questions, listening to practitioners' experiences, and truly understanding the context in which data will be used. This mindset helps bridge the gap between research and practice, connecting professional educators with the evidence and guidance that can make the difference for students.
 

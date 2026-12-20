@@ -232,6 +232,18 @@ local function slug(s)
 end
 ssg.slug = slug  -- public too: templates use it to link to a heading, e.g. a tag on the Tags page
 
+--- A link with an icon before its name, on one line: the icon is the picture
+--- images/icons/<name as a slug>.svg ("Google Scholar" -> google-scholar.svg).
+--- In a page: ${ssg.iconLink("GitHub", "https://github.com/me")}. (Markdown
+--- can't do it: SilverBullet gives a picture inside a link the picture's href.)
+--- @param name string
+--- @param url string
+--- @return string HTML
+function ssg.iconLink(name, url)
+  return '<a href="' .. ssg.escape(url) .. '"><img src=".fs/images/icons/' .. slug(name)
+    .. '.svg" alt="">' .. ssg.escape(name) .. '</a>'
+end
+
 --- Where a page or file goes in the site, relative to its root, every part
 --- slugged: "Posts/First frost" -> "posts/first-frost.html" (a page), and
 --- "Posts/Frost Pic.png" -> "posts/frost-pic.png" (a file keeps its extension).
