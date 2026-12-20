@@ -22,7 +22,7 @@ no JavaScript, no web fonts and no requests to other sites.
 | `Caddyfile` | A preview server for the built site |
 | `tools/check_site.py` | Checks the built site for broken links and a broken feed |
 | `tools/crt_image.py`, `portraits/` | Gives a picture the CRT look (tint, curved corners, scan lines); the portraits' originals |
-| `tools/hooks/post-commit` | Copies the built site to the web server after a commit, if `.env` says where |
+| `tools/deploy.sh` | Copies the built site to the web server, if `.env` says where; run nightly by cron |
 
 ## Writing a page
 
@@ -81,21 +81,24 @@ network.
 
 ## Publishing
 
-Copy the built site to the web server:
+`tools/deploy.sh` copies the last build (`space/_site/`) to the web server with rsync over SSH. It reads `.env` (not in
+git; see `.env.example`): the SSH key, the server and the folder. It refuses to copy when there is no complete build.
 
-```sh
-rsync -a --delete space/_site/ <server>:/var/www/htdocs/jason.locklin.science/
+On the machine that builds:
+
+1. `.env` from `.env.example`, and a key only for this: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/website_deploy`.
+2. Connect once by hand, so `known_hosts` holds the server's host key. The script then refuses any other host key.
+3. Run it nightly from cron (`crontab -e`): `0 3 * * * /opt/silverbullet/spaces/homepage/tools/deploy.sh`
+
+On the server (OpenBSD: its base `openrsync` receives the copy, nothing to install), pin the key in the deploy user's
+`~/.ssh/authorized_keys` to that one command, from that one address:
+
+```
+restrict,from="<home IP>",command="<the command>" ssh-ed25519 AAAA… website_deploy
 ```
 
-Or let git do it: `tools/hooks/post-commit` copies `space/_site/` to the server after every commit, when a `.env` file
-(not in git; see `.env.example`) gives the SSH key, the host and the folder. Without `.env` it does nothing. Install it
-once, in the checkout that publishes:
-
-```sh
-ln -s "$PWD/tools/hooks/post-commit" "$(git rev-parse --git-common-dir)/hooks/post-commit"
-```
-
-Deploy rule: build, then commit. The hook copies the last build, and only from the `silverbullet` branch.
+To find `<the command>`, set `command="echo $SSH_ORIGINAL_COMMAND >/tmp/deploy-command"` first, run `tools/deploy.sh`
+once (it fails), and copy the line from `/tmp/deploy-command`. It stays the same while the script's options do.
 
 ## License
 
