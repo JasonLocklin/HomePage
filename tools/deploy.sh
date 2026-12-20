@@ -1,6 +1,6 @@
 #!/bin/sh
-# Copies the built site (space/_site/) to the web server. Run it by hand, or nightly from cron on the machine that builds:
-#   0 3 * * * /opt/silverbullet/spaces/homepage/tools/deploy.sh
+# Copies the built site (space/_site/) to the web server. Run it by hand, or hourly from cron on the machine that builds:
+#   0 * * * * /opt/silverbullet/spaces/homepage/tools/deploy.sh
 # Settings in .env at the top of the checkout (never committed; see .env.example). The server is OpenBSD: its base
 # openrsync receives the copy, and its authorized_keys pins the key to that one command (README, Publishing).
 set -eu

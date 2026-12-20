@@ -22,7 +22,7 @@ no JavaScript, no web fonts and no requests to other sites.
 | `Caddyfile` | A preview server for the built site |
 | `tools/check_site.py` | Checks the built site for broken links and a broken feed |
 | `tools/crt_image.py`, `portraits/` | Gives a picture the CRT look (tint, curved corners, scan lines); the portraits' originals |
-| `tools/deploy.sh` | Copies the built site to the web server, if `.env` says where; run nightly by cron |
+| `tools/deploy.sh` | Copies the built site to the web server, if `.env` says where; run hourly by cron |
 
 ## Writing a page
 
@@ -88,7 +88,7 @@ On the machine that builds:
 
 1. `.env` from `.env.example`, and a key only for this: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/website_deploy`.
 2. Connect once by hand, so `known_hosts` holds the server's host key. The script then refuses any other host key.
-3. Run it nightly from cron (`crontab -e`): `0 3 * * * /opt/silverbullet/spaces/homepage/tools/deploy.sh`
+3. Run it hourly from cron (`crontab -e`): `0 * * * * /opt/silverbullet/spaces/homepage/tools/deploy.sh`
 
 On the server (OpenBSD: its base `openrsync` receives the copy, nothing to install), pin the key in the deploy user's
 `~/.ssh/authorized_keys` to that one command, from that one address:
