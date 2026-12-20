@@ -12,7 +12,7 @@ The layout for every page of the site. The [[Library/JasonLocklin/Site Generator
 * `site`: the site settings from the `ssg` configuration (`site.title`, `site.baseUrl`, …)
 * any global, such as `ssg`
 
-Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The `rel="me"` link lets Mastodon verify that the site and the Mastodon profile belong to the same person. The menu links to pages by their file names; a new menu page needs a line here.
+Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The `rel="me"` link lets Mastodon verify that the site and the Mastodon profile belong to the same person. The menu and the licence come from the site settings on [[Library/Config]] (`site.menu`, `site.license`).
 
 ```html
 <!doctype html>
@@ -32,12 +32,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
   <header>
     <a class="site" href="${root}index.html">${site.title}</a>
     <nav aria-label="Site">
-      <a href="${root}pages.html">Pages</a>
-      <a href="${root}about.html">About</a>
-      <a href="${root}now.html">Now</a>
-      <a href="${root}uses.html">Uses</a>
-      <a href="${root}links.html">Links</a>
-      <a href="${root}tags.html">Tags</a>
+      ${table.concat(query[[from name = site.menu select '<a href="' .. root .. ssg.slug(name) .. '.html">' .. name .. '</a>']], " ")}
       <a class="feed" href="${root}feed.xml" aria-label="RSS feed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm-1-6v2a6.5 6.5 0 0 1 6.5 6.5h2A8.5 8.5 0 0 0 1 7.5Zm0-5v2A11.5 11.5 0 0 1 12.5 16h2A13.5 13.5 0 0 0 1 2.5Z"/></svg></a>
     </nav>
   </header>
@@ -53,7 +48,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
     ${(page.mastodon or page.bluesky) and '</ul></aside>' or ""}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>
-  <footer>© ${os.date("%Y")} ${site.title} · <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+  <footer>© ${os.date("%Y")} ${site.title} · <a rel="license" href="${site.license.url}">${site.license.name}</a></footer>
 </body>
 </html>
 ```

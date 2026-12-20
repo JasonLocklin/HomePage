@@ -8,6 +8,10 @@ config.set("ssg", {
   title = "Jason Locklin",
   description = "Research, data, and education.",
   baseUrl = "https://jason.locklin.science/",
+  -- The menu on every page, in order: names of top-level pages
+  menu = { "Pages", "About", "Now", "Uses", "Links", "Tags" },
+  -- The licence of the site's content, in every page's footer and in the feed
+  license = { name = "CC BY-NC 4.0", url = "https://creativecommons.org/licenses/by-nc/4.0/" },
 })
 
 -- A key for Site: Build

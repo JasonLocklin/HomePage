@@ -18,14 +18,6 @@
       <body>
         <header>
           <a class="site" href="index.html"><xsl:value-of select="title"/></a>
-          <nav aria-label="Site">
-            <a href="posts.html">Posts</a>
-            <a href="about.html">About</a>
-            <a href="now.html">Now</a>
-            <a href="uses.html">Uses</a>
-            <a href="links.html">Links</a>
-            <a href="tags.html">Tags</a>
-          </nav>
         </header>
         <main id="main">
           <h1>RSS feed</h1>
