@@ -1,16 +1,18 @@
 ---
 description: The site's CSS, written to _site/style.css as it is.
 ---
-The whole stylesheet of the published site, after the old Zola site's Terminus look: light text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name and page title carry faint scan lines; both effects go for readers who ask for reduced motion. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
+The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name and page title carry faint scan lines; both effects go for readers who ask for reduced motion. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
 
-Contrast against the background (WCAG AA needs 4.5:1): text 15:1, accent 9:1, muted 6.7:1.
+Every colour shares the amber's hue (38° to 41°), so the page reads as one palette; lines and panels are tints of the text and background colours. Contrast against the background (WCAG AA needs 4.5:1): text 13.4:1, amber 9:1, muted 6.7:1.
 
 ```css
 :root {
-  --bg: #211f1a;
-  --fg: whitesmoke;
-  --accent: #ffb000;
-  --muted: #a6a5a3;
+  --bg: #221e17;                     /* warm dark grey */
+  --fg: #efe6d4;                     /* warm off-white */
+  --muted: #b2a388;                  /* dates, captions, table heads */
+  --accent: #ffb000;                 /* CRT amber */
+  --rule: rgb(239 230 212 / .14);    /* lines: --fg, faint */
+  --panel: rgb(0 0 0 / .22);         /* code blocks: --bg, darker */
   --glow: 0 0 8px rgb(255 176 0 / .5);
   color-scheme: dark;
 }
@@ -27,6 +29,7 @@ main > .p { display: block; margin: 0 0 1.25rem; }
 a { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow); }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { color: var(--bg); background: var(--accent); text-shadow: none; }
 .skip { position: absolute; left: -100vw; }
 .skip:focus { left: 1rem; top: 1rem; padding: .25rem .5rem; background: var(--bg); }
 
@@ -45,20 +48,20 @@ h3 { font-size: 1.1rem; }
 h4 { font-size: 1rem; }
 header .site, h1 { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
 
-.date, aside, footer { color: var(--muted); }
+.date, aside, footer, th, td:first-child { color: var(--muted); }
 blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--muted); }
-hr { border: 0; border-top: 1px solid rgb(255 255 255 / .15); }
+hr { border: 0; border-top: 1px solid var(--rule); }
 img { display: block; width: auto; height: auto; max-height: 20rem; margin: 1.5rem 0; }
 pre, code { font: inherit; }
 code { color: var(--accent); }
-pre { padding: .75rem 1rem; overflow-x: auto; background: rgb(0 0 0 / .25); border: 1px solid rgb(255 255 255 / .1); }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
 pre code { color: var(--fg); }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgb(255 255 255 / .12); }
-th { color: var(--muted); font-weight: normal; }
-td:first-child { white-space: nowrap; color: var(--muted); }
+th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { font-weight: normal; }
+td:first-child { white-space: nowrap; }
 aside.backlinks { margin-top: 3rem; }
-footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid rgb(255 255 255 / .15); font-size: .9rem; }
+footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   a, h1 { text-shadow: none; }
