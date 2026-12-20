@@ -1,0 +1,91 @@
+# jason.locklin.science
+
+My personal website. I write it in [SilverBullet](https://silverbullet.md), and a small Space Lua
+[site generator](https://github.com/JasonLocklin/silverbullet-ssg) turns the pages into a static site. The site has
+no JavaScript, no web fonts and no requests to other sites.
+
+## What is where
+
+| Path | What it is |
+|---|---|
+| `space/` | The SilverBullet space. Every page of the site is a Markdown page here |
+| `space/index.md`, `Pages.md`, `Tags.md` | Index pages. Lua chunks (`${…}`) make their lists and tables at build time |
+| `space/About.md`, `Now.md`, `Uses.md`, `Links.md` | Ordinary pages |
+| `space/Pages/` | The garden's pages |
+| `space/images/`, `space/Jason_Locklin_Resume.pdf` | Files that pages use |
+| `space/Library/Config.md` | Site settings: title, description, address |
+| `space/Library/JasonLocklin/Site Generator.md` | The generator. Read it from top to bottom |
+| `space/Library/JasonLocklin/Site Generator/Page.md` | The HTML layout of every page |
+| `space/Library/JasonLocklin/Site Generator/Style.md` | The CSS: light text on warm grey with an amber accent, like an old terminal |
+| `space/Library/JasonLocklin/Site Generator/New Page.md` | The template for a new page, with every frontmatter field |
+| `space/_site/` | The built site (not in git) |
+| `Caddyfile` | A preview server for the built site |
+| `tools/check_site.py` | Checks the built site for broken links and a broken feed |
+| `tools/hooks/post-commit` | Copies the built site to the web server after a commit, if `.env` says where |
+
+## Writing a page
+
+Run **Site: New Page** in SilverBullet (or `Page: From Template`, then `New Page`). It asks for a name under
+`Pages/` and fills in the frontmatter. A finished page looks like this:
+
+```yaml
+---
+title: "Use a Real Calculator"
+date: 2026-06-05
+description: "One or two sentences for search results and the feed."
+tags:
+- computing
+- soapbox
+mastodon: https://mastodon.social/@example/1234567890
+---
+```
+
+- **`date`** publishes the page on that day. A page with no date, or a future date, is a draft and is not on the site.
+- **`description`** is necessary. SilverBullet warns when it is missing.
+- **`feed: false`** keeps a page off the feed and the page lists. Use it for pages such as About.
+- **`mastodon`, `bluesky`**: the address of a post about the page. The page then ends with "Discuss this page" links.
+- **`smallweb_ignore: true`** marks a post to leave out of a plain-text small-web copy of the site, if one comes back.
+- **Links** to pages and files are wiki links: `[[Pages/R language|R]]`, `[[Jason_Locklin_Resume.pdf|résumé]]`. Use
+  Markdown links only for other sites. Pictures: `![Alt text](images/name.png)`.
+- The file name becomes the address: `Pages/R language` is `/pages/r-language.html`.
+- **New links on the home page**: email, GitHub, LinkedIn, Google Scholar, ORCID and ResearchGate links get their icon
+  from the stylesheet, by address. Other links need no extra work.
+
+The generator's `Unsupported` page lists the other rules.
+
+## Building
+
+1. Run SilverBullet with `space/` as a space, and open it in a browser.
+2. Run **Site: Build** (Ctrl-Alt-b). It writes `space/_site/` in about a second.
+
+From a shell, `sb lua 'ssg.build()'` does the same. It needs Chrome or Chromium on the SilverBullet server.
+
+Check the result: `python3 tools/check_site.py space/_site`
+
+## Preview
+
+From this folder: `caddy run --config Caddyfile`. Then open `http://<this machine>:8081/` from any computer on the
+network.
+
+## Publishing
+
+Copy the built site to the web server:
+
+```sh
+rsync -a --delete space/_site/ <server>:/var/www/htdocs/jason.locklin.science/
+```
+
+Or let git do it: `tools/hooks/post-commit` copies `space/_site/` to the server after every commit, when a `.env` file
+(not in git; see `.env.example`) gives the SSH key, the host and the folder. Without `.env` it does nothing. Install it
+once, in the checkout that publishes:
+
+```sh
+ln -s "$PWD/tools/hooks/post-commit" "$(git rev-parse --git-common-dir)/hooks/post-commit"
+```
+
+Deploy rule: build, then commit. The hook copies the last build, and only from the `silverbullet` branch.
+
+## License
+
+The site's content (its pages and pictures) is licensed under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): share and adapt it, with credit, for non-commercial purposes.
