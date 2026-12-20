@@ -5,3 +5,4 @@ space/_site/
 *.swp
 *~
 .DS_Store
+.env

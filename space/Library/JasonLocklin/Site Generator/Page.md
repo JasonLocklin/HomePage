@@ -12,7 +12,7 @@ The layout for every page of the site. The [[Library/JasonLocklin/Site Generator
 * `site`: the site settings from the `ssg` configuration (`site.title`, `site.baseUrl`, …)
 * any global, such as `ssg`
 
-Only posts (pages without `feed: false`) show their date and tags; each tag links to its section on the Tags page. The menu links to pages by their file names; a new menu page needs a line here.
+Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The menu links to pages by their file names; a new menu page needs a line here.
 
 ```html
 <!doctype html>
@@ -31,7 +31,7 @@ Only posts (pages without `feed: false`) show their date and tags; each tag link
   <header>
     <a class="site" href="${root}index.html">${site.title}</a>
     <nav aria-label="Site">
-      <a href="${root}posts.html">Posts</a>
+      <a href="${root}pages.html">Pages</a>
       <a href="${root}about.html">About</a>
       <a href="${root}now.html">Now</a>
       <a href="${root}uses.html">Uses</a>
@@ -46,6 +46,10 @@ Only posts (pages without `feed: false`) show their date and tags; each tag link
       .. table.concat(query[[from t = page.tags or {} select ' · <a href="' .. root .. 'tags.html#' .. ssg.slug(t) .. '">#' .. ssg.escape(t) .. '</a>']])
       .. '</p>') or ""}
     ${content}
+    ${(page.mastodon or page.bluesky) and '<aside class="discuss"><h2>Discuss this page</h2><ul>' or ""}
+    ${page.mastodon and ('<li><a href="' .. ssg.escape(page.mastodon) .. '">On Mastodon</a></li>') or ""}
+    ${page.bluesky and ('<li><a href="' .. ssg.escape(page.bluesky) .. '">On Bluesky</a></li>') or ""}
+    ${(page.mastodon or page.bluesky) and '</ul></aside>' or ""}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>
   <footer>© ${os.date("%Y")} ${site.title} · <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>

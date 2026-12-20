@@ -7,6 +7,7 @@ files:
 - Site Generator/Feed.md
 - Site Generator/Feed Item.md
 - Site Generator/Style.md
+- Site Generator/New Page.md
 - Site Generator/Unsupported.md
 - Site Generator/Review.md
 ---
@@ -40,7 +41,9 @@ The `Site: Build` command calls `ssg.build()`. From a shell, `sb lua 'ssg.build(
 * **Publish date**: every page has a `date` (`YYYY-MM-DD`) and is published once that date has come. A page with no `date`, or one in the future, is a draft and is left out of the site. A future date works as a scheduled page: it goes live with the first build on or after that date.
 * **`feed: false`** keeps a published page off the recent lists: the feed, the home page's list, the Tags page and backlinks. Use it for index pages such as [[index]] and [[Tags]], and for other pages that aren't notes or posts, such as an About page.
 * **Description**: every page needs a `description`, used for the page's meta description and in the feed.
-* **Other fields** are welcome, such as a `shortTitle` or a link to a Mastodon post. The templates don't use them, but Lua in your pages and templates can.
+* **`mastodon`, `bluesky`**: the address of a post about the page. The page then ends with links to discuss it there.
+* **Other fields** are welcome, such as a `shortTitle`. The templates don't use them, but Lua in your pages and templates can.
+* **New pages**: `Site: New Page` makes one from [[Library/JasonLocklin/Site Generator/New Page]], with every field above in its frontmatter.
 
 # Settings and templates
 Change settings in a `space-lua` block on [[Library/Config]], not here, so updating this library never overwrites them:
@@ -61,7 +64,7 @@ See [[Library/JasonLocklin/Site Generator/Unsupported]] for what the generator l
 ## Settings and the page schema
 `config.define` declares the `ssg` settings with their defaults, so `config.get("ssg")` always returns every setting, and Workbench → Configuration can show them.
 
-SilverBullet checks every page against the schema of its built-in `page` tag, and shows problems as warnings in the editor. This block adds this site's four fields to that schema, one by one with `config.set`, so the built-in fields (`tags`, `aliases`, …) stay as they are. (`tag.define` with a `schema` would replace them all.) Other fields are still allowed: the built-in schema accepts any extra field.
+SilverBullet checks every page against the schema of its built-in `page` tag, and shows problems as warnings in the editor. This block adds this site's fields to that schema, one by one with `config.set`, so the built-in fields (`tags`, `aliases`, …) stay as they are. (`tag.define` with a `schema` would replace them all.) Other fields are still allowed: the built-in schema accepts any extra field.
 
 The `validate` function adds the one rule a schema can't express here: content pages need a description, Library pages don't. `boot: true` runs this before pages are indexed.
 
@@ -84,6 +87,8 @@ local fields = {
   description = schema.string(),  -- one or two sentences, for meta tags and the feed
   date = schema.date(),           -- publish date; missing or in the future = draft
   feed = schema.boolean(),        -- false keeps a page off the feed and recent lists
+  mastodon = schema.string(),     -- a Mastodon post to discuss the page on
+  bluesky = schema.string(),      -- a Bluesky post to discuss the page on
 }
 for name, fieldSchema in pairs(fields) do
   config.set({"tags", "page", "schema", "properties", name}, fieldSchema)

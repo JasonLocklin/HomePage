@@ -11,7 +11,7 @@ tags:
 ---
 ![R Project logo|200](images/Rlogo.png)
 
-### I Can Help You or Your Department Use R!
+## I Can Help You or Your Department Use R!
 
 R is a transformative tool in education research, combining powerful analytical capabilities with systematic transparency and reproducibility. Through nearly two decades of conducting research with R and associated tools, I've developed deep expertise in using these tools and I love opportunities to pass on my experience by sharing skills to help other researchers enhance their capabilities. This has evolved into delivering workshops that focus on practical, hands-on learning that I have provided for the Association of Educational Researchers of Ontario and a research team at an Ontario School Board.
 
@@ -22,13 +22,13 @@ Working in Ontario's education sector, I understand the unique challenges and re
 
 ![Book/Resource icon|96](images/book.png)
 
-### Included Custom Resources
+## Included Custom Resources
 
 These workshops are built on the principle of sustainable learning. Every session is accompanied by detailed documentation that participants can reference long after the workshop ends. My recent workshops include comprehensive notes covering everything from [basic R operations](https://rpubs.com/jasonL/module1) to [sophisticated data handling](https://rpubs.com/jasonL/module2) and [creating publication-quality reports](https://rpubs.com/jasonL/module3). I even maintain notes from shorter sessions, like this [lunch-and-learn introduction to R](https://rpubs.com/jasonL/LandL). These materials are freely available online, permanently hosted, and written in the same literate programming style I teach — combining explanatory text with working code examples. This approach means participants can focus on hands-on learning during the workshop, knowing they'll have access to all content whenever they need it. It's part of my commitment to open-source principles and ensuring sustainable skill development in the education research community.
 
 ![Teaching/presenter icon|96](images/teacher.png)
 
-### Topic Modules
+## Topic Modules
 
 Every organization has unique needs when it comes to R training. Before designing any workshop, I start with a conversation about your team's current capabilities, challenges and goals. Some teams might need to focus on transitioning from SPSS to R, while others might be looking to automate report generation or create board-specific visualization themes. Understanding these needs allows me to tailor the content and pace appropriately, ensuring participants gain immediately applicable skills.
 
@@ -46,7 +46,7 @@ The workshops are built around flexible modules that can be combined and customi
 
 Each module combines theory with hands-on practice, and content is documented in permanent, accessible notes. The modules linked above ([basic operations](https://rpubs.com/jasonL/module1), [data handling](https://rpubs.com/jasonL/module2) and [reporting](https://rpubs.com/jasonL/module3)) are from previous workshops and serve as examples of my documentation approach. The actual content, depth and practice time for your sessions will be adjusted based on your needs, and new modules can be developed to address specific topics relevant to your team's work. Whether you need focused training on particular R packages, custom visualization themes or specialized reporting workflows, the workshop content will be designed to directly support your objectives.
 
-### Contact to Discuss Your Learning Needs
+## Contact to Discuss Your Learning Needs
 
 R can transform how you conduct education research, making analysis more efficient, transparent and reproducible. As an active education researcher and well vested R user, I understand both the technical challenges of learning R and the specific needs of Ontario's education research community.
 
