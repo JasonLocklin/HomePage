@@ -12,7 +12,7 @@ The outside of `feed.xml`. `${items}` is all the [[Library/JasonLocklin/Site Gen
   <title>${ssg.escape(site.title)}</title>
   <link>${site.baseUrl}</link>
   <description>${ssg.escape(site.description)}</description>
-  <copyright>© ${os.date("%Y")} ${ssg.escape(site.title)}, ${site.license.name}: ${site.license.url}</copyright>
+  <copyright>© ${os.date("%Y")} ${ssg.escape(site.author)}, ${site.license.name}: ${site.license.url}</copyright>
   <atom:link href="${site.baseUrl}feed.xml" rel="self" type="application/rss+xml"/>
 ${items}
 </channel>

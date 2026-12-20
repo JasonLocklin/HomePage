@@ -5,7 +5,9 @@ Settings for [[Library/JasonLocklin/Site Generator]]. Anything left out keeps it
 
 ```space-lua
 config.set("ssg", {
-  title = "Jason Locklin",
+  title = "Locklin.Science",
+  -- The owner of the content, in every page's footer and in the feed
+  author = "Jason Locklin, PhD",
   description = "Research, data, and education.",
   baseUrl = "https://jason.locklin.science/",
   -- The menu on every page, in order: names of top-level pages

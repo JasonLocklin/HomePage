@@ -48,7 +48,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
     ${(page.mastodon or page.bluesky) and '</ul></aside>' or ""}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>
-  <footer>© ${os.date("%Y")} ${site.title} · <a rel="license" href="${site.license.url}">${site.license.name}</a></footer>
+  <footer>© ${os.date("%Y")} ${site.author} · <a rel="license" href="${site.license.url}">${site.license.name}</a></footer>
 </body>
 </html>
 ```

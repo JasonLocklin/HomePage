@@ -1,5 +1,5 @@
 ---
-title: "Jason Locklin, PhD"
+title: "Jason Locklin"
 date: 2024-01-01
 feed: false
 description: "Community centred education research, data science and equitable organizational transformation."
