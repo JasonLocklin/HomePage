@@ -1,38 +1,7 @@
-# Zola build output
-public/
-gemini/
-gopher/
+# The built site: rebuild it with the Site: Build command
+space/_site/
 
-# Zola image processing cache
-static/processed_images/
-
-# Local tool binaries
-.local-bin/
-
-# Claude Code tool files
-.claude/
-.claudeignore
-Claude.md
-
-# Saved chat exports
-chat.html
-chat_files/
-
-# Large reference material not part of the site
-Reference_material/
-
-# Theme: demo content, screenshot, and upstream maintenance scripts
-themes/terminus/content/
-themes/terminus/screenshot.png
-themes/terminus/scripts/
-
-# macOS
-.DS_Store
-
-# Editor swap/backup files
+# Editor swap and backup files
 *.swp
-*.swo
 *~
-
-# Environment / secrets
-.env
+.DS_Store

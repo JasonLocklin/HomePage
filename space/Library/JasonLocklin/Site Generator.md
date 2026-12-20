@@ -1,0 +1,403 @@
+---
+name: Library/JasonLocklin/Site Generator
+tags: meta/library
+description: "Builds a static website with an RSS feed from this space. Run `Site: Build` to write the published pages to `_site/`."
+files:
+- Site Generator/Page.md
+- Site Generator/Feed.md
+- Site Generator/Feed Item.md
+- Site Generator/Style.md
+- Site Generator/Unsupported.md
+- Site Generator/Review.md
+---
+# Site generator
+
+Turns this space into a static website in `_site/`: one HTML file per published page, the pictures and other files they use, `style.css` and `feed.xml`. Serve that folder directly or copy it to any static host.
+
+# Reading the code
+The code below is meant to be read top to bottom, in five parts:
+
+1. **Settings and the page schema** (first block). Declares the `ssg` settings, and tells SilverBullet which frontmatter fields a page of this site has, so the editor warns about a missing `description` or a badly written `date`.
+2. **Choosing what to publish**: `isPublished` decides which pages exist on the site, and `ssg.recent` which of them are listed as recent pages. Everything else starts from these two.
+3. **Names and paths**: `slug`, `outPath` and `rootOf` turn page names into file names and relative links.
+4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), then `rewriteLinks` and `addHeaderIds` fix up the result for a static site.
+5. **The build**: `ssg.build` runs everything in four numbered steps, filling in the templates with `render`, and `feed` writes the RSS feed.
+
+Names starting with `ssg.` are the **public** part: pages, templates and your own scripts can call them. The rest are `local` helpers, visible only inside this block. That follows the conventions on SilverBullet's own documentation page `Reference/Space Lua/Conventions`: one namespace table per library, `local` for everything else, camelCase names, two-space indents, and `---` comments with `@param` and `@return` above each function, which SilverBullet reads as the function's documentation (try `spacelua.describe("ssg.recent")` in the Console).
+
+The `Site: Build` command calls `ssg.build()`. From a shell, `sb lua 'ssg.build()'` does the same, if the server has Chrome or Chromium for its Runtime API.
+
+## Lua you'll meet here
+* **Tables** are Lua's only data structure. `{ title = "x" }` is a record, `{ "a", "b" }` a list (counted from 1), and `t.title` reads a field.
+* **`for _, p in ipairs(list) do … end`** walks a list in order. `ipairs` gives the position and the item; `_` is the usual name for a value you don't need.
+* **`a or b`** gives `a` unless it is `nil` or `false`, so `x = x or {}` means "use x, or a new table if there isn't one yet". `cond and a or b` is Lua's if-else expression.
+* **A table as a set**: `seen[name] = true` adds a name, and `seen[name]` is `true` or `nil` when you look one up.
+* **`..`** joins strings, **`#list`** counts a list, **`~=`** means "not equal".
+* **String patterns**, Lua's small regular expressions: `%a` a letter, `%w` a letter or digit, `%s` space, `%p` punctuation, `.` any character, `[^/]` anything but `/`, `+` one or more, `-` as few as possible, `^` and `$` the start and end, `%` escapes a special character, and `( )` captures a part to return. `s:gsub(pattern, replacement)` replaces every match and returns the new string *and* a count; wrapping the call in parentheses, `(s:gsub(…))`, keeps just the string.
+* **`query[[ … ]]`** is SilverBullet's own addition: a query over the index or over a list, with `from`, `where`, `order by`, `limit` and `group by`. `[[ … ]]` is a Lua long string, which can span lines.
+
+# Rules for pages
+* **Publish date**: every page has a `date` (`YYYY-MM-DD`) and is published once that date has come. A page with no `date`, or one in the future, is a draft and is left out of the site. A future date works as a scheduled page: it goes live with the first build on or after that date.
+* **`feed: false`** keeps a published page off the recent lists: the feed, the home page's list, the Tags page and backlinks. Use it for index pages such as [[index]] and [[Tags]], and for other pages that aren't notes or posts, such as an About page.
+* **Description**: every page needs a `description`, used for the page's meta description and in the feed.
+* **Other fields** are welcome, such as a `shortTitle` or a link to a Mastodon post. The templates don't use them, but Lua in your pages and templates can.
+
+# Settings and templates
+Change settings in a `space-lua` block on [[Library/Config]], not here, so updating this library never overwrites them:
+
+```lua
+config.set("ssg", {
+  title = "My garden",
+  description = "Notes that grow slowly.",
+  baseUrl = "https://garden.example.org/",
+})
+```
+
+The layout and CSS are ordinary pages next to this one: [[Library/JasonLocklin/Site Generator/Page]], [[Library/JasonLocklin/Site Generator/Feed]], [[Library/JasonLocklin/Site Generator/Feed Item]] and [[Library/JasonLocklin/Site Generator/Style]]. Edit them in place.
+
+See [[Library/JasonLocklin/Site Generator/Unsupported]] for what the generator leaves out on purpose, and [[Library/JasonLocklin/Site Generator/Review]] for why it looks the way it does.
+
+# Code
+## Settings and the page schema
+`config.define` declares the `ssg` settings with their defaults, so `config.get("ssg")` always returns every setting, and Workbench → Configuration can show them.
+
+SilverBullet checks every page against the schema of its built-in `page` tag, and shows problems as warnings in the editor. This block adds this site's four fields to that schema, one by one with `config.set`, so the built-in fields (`tags`, `aliases`, …) stay as they are. (`tag.define` with a `schema` would replace them all.) Other fields are still allowed: the built-in schema accepts any extra field.
+
+The `validate` function adds the one rule a schema can't express here: content pages need a description, Library pages don't. `boot: true` runs this before pages are indexed.
+
+```space-lua
+-- boot: true
+config.define("ssg", {
+  type = "object",
+  properties = {
+    title = { type = "string", default = "A web garden" },     -- site name
+    description = { type = "string",                           -- used when a page has none
+      default = "Notes, posts and things growing slowly." },
+    baseUrl = { type = "string", default = "https://example.org/" }, -- with trailing /;
+                                                               -- RSS readers need absolute links
+    feedSize = { type = "number", default = 20 },              -- pages in feed.xml
+  },
+})
+
+local fields = {
+  title = schema.string(),        -- shown instead of the page name
+  description = schema.string(),  -- one or two sentences, for meta tags and the feed
+  date = schema.date(),           -- publish date; missing or in the future = draft
+  feed = schema.boolean(),        -- false keeps a page off the feed and recent lists
+}
+for name, fieldSchema in pairs(fields) do
+  config.set({"tags", "page", "schema", "properties", name}, fieldSchema)
+end
+
+tag.define {
+  name = "page",
+  validate = function(p)
+    if p.name:sub(1, 8) ~= "Library/" and not p.description then
+      return "This page needs a description to be published on the site"
+    end
+  end,
+}
+```
+
+## The generator
+```space-lua
+-- One global table holds the public functions, so pages and templates can
+-- call them, e.g. ${ssg.recent()} on the home page. `ssg or {}` keeps the
+-- table if it already exists (see "Lua you'll meet here" above).
+ssg = ssg or {}
+
+-- The folder holding the Page, Feed, Feed Item and Style templates: the
+-- pages next to this one.
+local templateFolder = "Library/JasonLocklin/Site Generator/"
+
+---------------------------------------------------------------------------
+-- Choosing what to publish
+---------------------------------------------------------------------------
+
+--- Whether a page is on the site: yes once its date has come. A missing or
+--- future date makes a draft. Dates are "YYYY-MM-DD" text, which sorts like
+--- the dates themselves, so `<=` compares them. "Today" is where the build runs.
+--- @param p table a page object
+--- @return boolean
+local function isPublished(p)
+  return p.date ~= nil and p.date <= os.date("%Y-%m-%d")
+end
+
+--- The recent pages: published pages without `feed: false`, newest first.
+--- The feed, the home page's list, the Tags page and backlinks all start from
+--- this one list, so they always agree. Callers cut it down in their own
+--- query, e.g. `limit 10`. `index.contentPages()` leaves out Library pages.
+--- @return table a list of page objects
+function ssg.recent()
+  return query[[
+    from p = index.contentPages()
+    where isPublished(p) and p.feed ~= false
+    order by p.date desc
+  ]]
+end
+
+--- The recent pages that some indexed objects (links, tags, …) sit on,
+--- newest first. Every object in SilverBullet's index records its page in
+--- `page`; a table used as a set collects them once each.
+--- @param objects table a list of indexed objects
+--- @return table a list of page objects
+function ssg.pagesOf(objects)
+  local onPage = {}
+  for _, o in ipairs(objects) do onPage[o.page] = true end
+  return query[[from p = ssg.recent() where onPage[p.name] ]]
+end
+
+--- Backlinks: the recent pages that link to page `name`. Every [[wiki link]]
+--- is indexed as a "link" object with `page` (where it is) and `toPage`.
+--- @param name string a page name
+--- @return table a list of page objects
+local function backlinks(name)
+  return ssg.pagesOf(query[[
+    from l = index.tag("link")
+    where l.toPage == name and l.page ~= name
+  ]])
+end
+
+--- The page object for a page name: name, date, tags and every frontmatter
+--- field. Pages use it to read their own fields, e.g.
+--- ${ssg.page(_CTX.currentPage.name).mastodon}, because during a build
+--- _CTX.currentPage only carries the name.
+--- @param name string a page name
+--- @return table a page object
+function ssg.page(name)
+  return index.getObjectByRef(name, "page", name)
+end
+
+--- A page's display title: frontmatter `title`, else the last part of its
+--- name ("Posts/First frost" -> "First frost").
+--- @param p table a page object
+--- @return string
+function ssg.title(p)
+  return p.title or p.name:match("[^/]+$")
+end
+
+--- A wiki link to a page, showing its title. Useful inside `query[[…]]`,
+--- which can't contain "]]" itself, e.g. `select {Post = ssg.link(p)}`.
+--- @param p table a page object
+--- @return string Markdown
+function ssg.link(p)
+  return "[[" .. p.name .. "|" .. ssg.title(p) .. "]]"
+end
+
+--- A Markdown list linking to `pages`, with their dates. It's Markdown, so
+--- its wiki links become site links like any others. Used for backlinks and
+--- on the Tags page.
+--- @param pages table a list of page objects
+--- @return string Markdown
+function ssg.links(pages)
+  local lines = {}
+  for _, p in ipairs(pages) do
+    table.insert(lines, "* " .. ssg.link(p) .. " (" .. p.date .. ")")
+  end
+  return table.concat(lines, "\n")
+end
+
+---------------------------------------------------------------------------
+-- Names and paths
+---------------------------------------------------------------------------
+
+--- A slug: "First frost!" becomes "first-frost". Spaces and ASCII
+--- punctuation become "-", letters stay ("Gęś" becomes "gęś"). The same
+--- function makes file names and header ids, so links and the headers they
+--- point at always agree.
+--- @param s string
+--- @return string
+local function slug(s)
+  s = s:lower():gsub("<[^>]*>", "")         -- headers may contain HTML tags
+  return (s:gsub("[%s%p]+", "-"):gsub("^%-+", ""):gsub("%-+$", ""))
+end
+
+--- Where a page or file goes in the site, relative to its root, every part
+--- slugged: "Posts/First frost" -> "posts/first-frost.html" (a page), and
+--- "Posts/Frost Pic.png" -> "posts/frost-pic.png" (a file keeps its extension).
+--- @param path string a page name or file path
+--- @return string
+local function outPath(path)
+  -- Split off an extension such as ".png"; a page has none.
+  local base, ext = path:match("^(.-)(%.%w+)$")
+  if not base then base, ext = path, ".html" end
+  local parts = {}
+  for part in base:gmatch("[^/]+") do table.insert(parts, slug(part)) end
+  return table.concat(parts, "/") .. ext
+end
+
+--- The way back up from a page's file to the site root: "Posts/Hello" -> "../".
+--- Links are relative, so the site works from any folder or host.
+--- @param pageName string
+--- @return string
+local function rootOf(pageName)
+  local _, depth = pageName:gsub("/", "")   -- gsub's second result counts the "/"
+  return string.rep("../", depth)
+end
+
+---------------------------------------------------------------------------
+-- Templates
+---------------------------------------------------------------------------
+
+--- The text of the first fenced code block on a page. Templates are kept in
+--- code blocks so SilverBullet shows them as code and never runs them.
+--- @param pageName string
+--- @return string
+local function codeBlock(pageName)
+  local code = space.readPage(pageName):match("```[^\n]*\n(.-)\n```")
+  if not code then error("No code block on " .. pageName) end
+  return code
+end
+
+--- Fills in a template page with the values in `vars`, plus `site`: the
+--- settings. Inside the template, `${…}` can use those values and any global,
+--- such as ssg. `false` keeps leading spaces, which template.new would strip.
+--- @param name string the template's name, such as "Page"
+--- @param vars table values for the template
+--- @return string
+local function render(name, vars)
+  vars.site = config.get("ssg")
+  return template.new(codeBlock(templateFolder .. name), false)(vars)
+end
+
+--- Escapes text for HTML and XML: titles, descriptions, and page HTML
+--- inside the feed.
+--- @param s string
+--- @return string
+function ssg.escape(s)
+  return (tostring(s):gsub("&", "&amp;"):gsub("<", "&lt;")
+    :gsub(">", "&gt;"):gsub('"', "&quot;"))
+end
+
+---------------------------------------------------------------------------
+-- Markdown to HTML
+---------------------------------------------------------------------------
+
+--- Points local links at the generated files. SilverBullet writes them as
+--- paths from the space root, the way its own server serves them:
+--- [[Posts/Hello#Intro]] becomes href="/Posts/Hello%23Intro", #garden becomes
+--- href="/tag%3Agarden", and a picture becomes src=".fs/Posts/pic.png". Each
+--- one gets `root` in front: "../" style for pages, the full baseUrl for the
+--- feed. External links (https://…) don't start with "/", so they stay.
+--- @param html string
+--- @param root string
+--- @return string
+local function rewriteLinks(html, root)
+  html = html:gsub('="%.fs/', '="/')          -- pictures: same root paths
+  return (html:gsub('(%a+)="/([^"]*)"', function(attr, target)
+    -- Split "Page#Header" into the page and the header.
+    local path, anchor = encoding.urlDecode(target):match("^([^#]*)#?(.*)$")
+    local hash = anchor ~= "" and ("#" .. slug(anchor)) or ""
+    local tag = path:match("^tag:(.+)")
+    if tag then                               -- hashtag: its section on Tags
+      path, hash = "Tags", "#" .. slug(tag)
+    elseif path == "" then                    -- header on the same page
+      return attr .. '="' .. hash .. '"'
+    end
+    return attr .. '="' .. root .. outPath(path) .. hash .. '"'
+  end))
+end
+
+--- Gives headers ids, so [[Page#Header]] links have something to land on.
+--- SilverBullet's HTML has none, because its editor doesn't need them.
+--- @param html string
+--- @return string
+local function addHeaderIds(html)
+  return (html:gsub("<h(%d)>(.-)</h%1>", function(level, inner)
+    return "<h" .. level .. ' id="' .. slug(inner) .. '">' .. inner .. "</h" .. level .. ">"
+  end))
+end
+
+--- Markdown to HTML, as page `pageName` would show it. expandMarkdown runs
+--- its `${…}` and transclusions as that page, leaving plain Markdown and HTML,
+--- and markdownToHtml renders that, dropping frontmatter. (markdownToHtml's
+--- own `expand` option would run them as the page open in the editor.)
+--- @param md string Markdown
+--- @param pageName string the page it comes from
+--- @param root string? what local links start with (default: the way back up)
+--- @return string HTML
+local function toHtml(md, pageName, root)
+  local expanded = markdown.expandMarkdown(md, { pageName = pageName })
+  local html = markdown.markdownToHtml(expanded)
+  return addHeaderIds(rewriteLinks(html, root or rootOf(pageName)))
+end
+
+---------------------------------------------------------------------------
+-- The build
+---------------------------------------------------------------------------
+
+--- Writes a text file into _site/. writeFile takes bytes, hence utf8Encode.
+--- @param path string
+--- @param text string
+local function writeText(path, text)
+  space.writeFile("_site/" .. path, encoding.utf8Encode(text))
+end
+
+--- An RFC 822 date, as RSS wants it, from a "YYYY-MM-DD" date.
+--- @param d string
+--- @return string
+local function rssDate(d)
+  local y, m, day = d:match("^(%d+)-(%d+)-(%d+)")
+  return os.date("!%a, %d %b %Y 12:00:00 GMT",
+    os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(day), hour = 12 }))
+end
+
+--- The RSS feed: one item per recent page, with its description and full
+--- HTML. Feed readers need absolute links, so local links start with baseUrl,
+--- and RSS carries the HTML as escaped text.
+--- @param site table the settings
+--- @return string XML
+local function feed(site)
+  local items = {}
+  for _, p in ipairs(query[[from p = ssg.recent() limit site.feedSize]]) do
+    table.insert(items, render("Feed Item", {
+      title = ssg.escape(ssg.title(p)),
+      description = ssg.escape(p.description or ""),
+      link = site.baseUrl .. outPath(p.name),
+      date = rssDate(p.date),
+      content = ssg.escape(toHtml(space.readPage(p.name), p.name, site.baseUrl)),
+    }))
+  end
+  return render("Feed", { items = table.concat(items, "\n") })
+end
+
+--- Builds the whole site into _site/, from scratch every time.
+function ssg.build()
+  local site = config.get("ssg")
+  -- 1. Delete the last build, so renamed pages and new drafts leave nothing behind.
+  for _, f in ipairs(space.listFiles()) do
+    if f.name:match("^_site/") then space.deleteFile(f.name) end
+  end
+  -- 2. Every published page, wrapped in the Page layout.
+  for _, p in ipairs(query[[from p = index.contentPages() where isPublished(p)]]) do
+    local links = backlinks(p.name)
+    writeText(outPath(p.name), render("Page", {
+      page = p,                       -- the page object: name, date, tags, every field
+      title = ssg.escape(ssg.title(p)),
+      description = ssg.escape(p.description or site.description),
+      content = toHtml(space.readPage(p.name), p.name),
+      backlinks = #links > 0 and toHtml(ssg.links(links), p.name) or nil,
+      root = rootOf(p.name),          -- "../" prefix back to the site root
+    }))
+  end
+  -- 3. Every other file (pictures, PDFs, …), copied as bytes, except Library
+  --    files and top-level names starting with "." or "_" (such as _site).
+  for _, f in ipairs(space.listFiles()) do
+    if not f.name:match("%.md$") and not f.name:match("^Library/")
+       and not f.name:match("^[%._]") then
+      space.writeFile("_site/" .. outPath(f.name), space.readFile(f.name))
+    end
+  end
+  -- 4. The stylesheet and the feed.
+  writeText("style.css", codeBlock(templateFolder .. "Style"))
+  writeText("feed.xml", feed(site))
+end
+
+command.define {
+  name = "Site: Build",
+  run = function()
+    ssg.build()
+    editor.flashNotification("Site built in _site/")
+  end,
+}
+```
