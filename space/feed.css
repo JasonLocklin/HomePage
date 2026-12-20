@@ -1,4 +1,4 @@
-/* Shows feed.xml readably in browsers without XSLT (Chrome removed it); feed.xsl is used where XSLT works.
+/* Shows feed.xml readably in browsers (no XSLT: browsers are removing it).
    It styles the raw RSS elements, so titles can't be links. Colours as in the site's Style page. */
 * { display: none; }
 rss, channel, channel > title, channel > description, item, item > title, item > pubDate, item > description { display: block; }
