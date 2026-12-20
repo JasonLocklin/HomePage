@@ -1,7 +1,7 @@
 ---
 description: The site's CSS, written to _site/style.css as it is.
 ---
-The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name and page title carry faint scan lines; both effects go for readers who ask for reduced motion. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
+The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name, page titles and portraits carry faint scan lines. Nothing moves. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
 
 Every colour shares the amber's hue (38° to 41°), so the page reads as one palette; lines and panels are tints of the text and background colours. Contrast against the background (WCAG AA needs 4.5:1): text 13.4:1, amber 9:1, muted 6.7:1.
 
@@ -13,8 +13,8 @@ Every colour shares the amber's hue (38° to 41°), so the page reads as one pal
   --accent: #ffb000;                 /* CRT amber */
   --rule: rgb(239 230 212 / .14);    /* lines: --fg, faint */
   --panel: rgb(0 0 0 / .22);         /* code blocks: --bg, darker */
-  --glow: 0 0 8px rgb(255 176 0 / .5);
-  color-scheme: dark;
+  --glow-color: rgb(255 176 0 / .5);
+  --glow: 0 0 8px var(--glow-color);
 }
 body {
   max-width: 49rem; margin: 0 auto; padding: 2rem 1.25rem 3rem;
@@ -30,7 +30,7 @@ a { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow);
 a:hover { text-decoration-thickness: 2px; }
 /* The feed icon: inline SVG in the link's colour, with the same glow */
 a.feed { text-decoration: none; }
-a.feed svg { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor; filter: drop-shadow(0 0 4px rgb(255 176 0 / .5)); }
+a.feed svg { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor; filter: drop-shadow(0 0 4px var(--glow-color)); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { color: var(--bg); background: var(--accent); text-shadow: none; }
 .skip { position: absolute; left: -100vw; }
@@ -39,7 +39,7 @@ a.feed svg { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor;
 /* The site name: an amber block */
 header .site {
   display: inline-block; padding: .2rem .6rem; font-weight: bold; text-decoration: none; text-shadow: none;
-  color: var(--bg); background: var(--accent); box-shadow: 0 0 12px rgb(255 176 0 / .45);
+  color: var(--bg); background: var(--accent); box-shadow: 0 0 12px var(--glow-color);
 }
 nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 2.5rem; }
 
@@ -48,7 +48,6 @@ h1 { font-size: 1.45rem; color: var(--accent); text-shadow: var(--glow);
      padding-bottom: .4rem; border-bottom: 3px dotted var(--accent); }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.1rem; }
-h4 { font-size: 1rem; }
 header .site, h1 { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
 
 .date, aside, footer, th, td:first-child { color: var(--muted); }
@@ -82,12 +81,6 @@ td:first-child { white-space: nowrap; }
 aside.backlinks { margin-top: 3rem; }
 footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .9rem; }
 
-@media (prefers-reduced-motion: reduce) {
-  a, h1 { text-shadow: none; }
-  a.feed svg { filter: none; }
-  header .site { box-shadow: none; }
-  header .site, h1 { background-image: none; }
-}
 @media print {
   body { color: #000; background: #fff; }
   nav, .skip { display: none; }

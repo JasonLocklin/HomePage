@@ -158,6 +158,20 @@ local function backlinks(name)
   ]])
 end
 
+--- The tags that some recent page carries, by name: one group per tag, with
+--- `key` (the tag name) and `group` (its tag objects; `ssg.pagesOf(group)`
+--- turns them into pages). Tags only drafts or Library pages carry are left out.
+--- @return table a list of groups
+function ssg.tags()
+  return query[[
+    from t = index.tag("tag")
+    where t.page:sub(1, 8) ~= "Library/"
+    group by t.name
+    having #ssg.pagesOf(group) > 0
+    order by key
+  ]]
+end
+
 --- The page object for a page name: name, date, tags and every frontmatter
 --- field. Pages use it to read their own fields, e.g.
 --- ${ssg.page(_CTX.currentPage.name).mastodon}, because during a build
