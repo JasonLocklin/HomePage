@@ -211,6 +211,7 @@ local function slug(s)
   s = s:lower():gsub("<[^>]*>", "")         -- headers may contain HTML tags
   return (s:gsub("[%s%p]+", "-"):gsub("^%-+", ""):gsub("%-+$", ""))
 end
+ssg.slug = slug  -- public too: templates use it to link to a heading, e.g. a tag on the Tags page
 
 --- Where a page or file goes in the site, relative to its root, every part
 --- slugged: "Posts/First frost" -> "posts/first-frost.html" (a page), and

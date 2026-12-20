@@ -12,7 +12,7 @@ The layout for every page of the site. The [[Library/JasonLocklin/Site Generator
 * `site`: the site settings from the `ssg` configuration (`site.title`, `site.baseUrl`, …)
 * any global, such as `ssg`
 
-Only posts (pages without `feed: false`) show their date. The menu links to pages by their file names; a new menu page needs a line here.
+Only posts (pages without `feed: false`) show their date and tags; each tag links to its section on the Tags page. The menu links to pages by their file names; a new menu page needs a line here.
 
 ```html
 <!doctype html>
@@ -42,7 +42,9 @@ Only posts (pages without `feed: false`) show their date. The menu links to page
   </header>
   <main id="main">
     <h1>${title}</h1>
-    ${page.feed ~= false and ('<p class="date"><time datetime="' .. page.date .. '">' .. page.date .. '</time></p>') or ""}
+    ${page.feed ~= false and ('<p class="date"><time datetime="' .. page.date .. '">' .. page.date .. '</time>'
+      .. table.concat(query[[from t = page.tags or {} select ' · <a href="' .. root .. 'tags.html#' .. ssg.slug(t) .. '">#' .. ssg.escape(t) .. '</a>']])
+      .. '</p>') or ""}
     ${content}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>

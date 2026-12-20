@@ -9,7 +9,7 @@ tags:
 - education
 - research
 ---
-![R Project logo](images/Rlogo.png)
+![R Project logo|200](images/Rlogo.png)
 
 ### I Can Help You or Your Department Use R!
 
@@ -20,13 +20,13 @@ My workshops emphasize participatory learning — everyone is encouraged to have
 Working in Ontario's education sector, I understand the unique challenges and requirements of education researchers — from managing school climate surveys to creating board-level reports that align with ministry requirements. This practical experience means I can teach R in a way that directly addresses the real needs of you and your team, focusing on tools and techniques that will make the biggest difference in your daily work.
 
 
-![Book/Resource icon](images/book.png)
+![Book/Resource icon|96](images/book.png)
 
 ### Included Custom Resources
 
 These workshops are built on the principle of sustainable learning. Every session is accompanied by detailed documentation that participants can reference long after the workshop ends. My recent workshops include comprehensive notes covering everything from [basic R operations](https://rpubs.com/jasonL/module1) to [sophisticated data handling](https://rpubs.com/jasonL/module2) and [creating publication-quality reports](https://rpubs.com/jasonL/module3). I even maintain notes from shorter sessions, like this [lunch-and-learn introduction to R](https://rpubs.com/jasonL/LandL). These materials are freely available online, permanently hosted, and written in the same literate programming style I teach — combining explanatory text with working code examples. This approach means participants can focus on hands-on learning during the workshop, knowing they'll have access to all content whenever they need it. It's part of my commitment to open-source principles and ensuring sustainable skill development in the education research community.
 
-![Teaching/presenter icon](images/teacher.png)
+![Teaching/presenter icon|96](images/teacher.png)
 
 ### Topic Modules
 

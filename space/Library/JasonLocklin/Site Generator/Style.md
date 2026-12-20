@@ -57,9 +57,10 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 img { display: block; width: auto; height: auto; max-height: 20rem; margin: 1.5rem 0; }
 /* The home page portrait sits left of the introduction; the next section starts below it */
 img[src*="images/profile1"] { float: left; max-height: 13rem; margin: .25rem 1.75rem 1rem 0; }
+img[src*="images/profile2"] { float: right; max-height: 15rem; margin: .25rem 0 1rem 1.75rem; }
 main > .p:has(> img) { display: block; }  /* the float itself must stick out */
-main h2 { clear: both; }
-@media (max-width: 40rem) { img[src*="images/profile1"] { float: none; } }
+main h2, main ul, main ol { clear: both; }
+@media (max-width: 40rem) { img[src*="images/profile"] { float: none; } }
 /* The portraits as a small CRT screen: a light warm tint, a tube's curved corners, and two masks that let
    the page show through: faint scan lines on every third row, and darker edges like a tube's vignette */
 img[src*="images/profile"] {
