@@ -1,17 +1,17 @@
 ---
 description: The site's CSS, written to _site/style.css as it is.
 ---
-The whole stylesheet of the published site, after the old Zola site's Terminus look: light text on warm dark grey, one orange accent for the site name, page titles and links, the reader's own monospace font. Only the orange parts glow, and only the site name and page title carry faint scan lines; both effects go for readers who ask for reduced motion. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
+The whole stylesheet of the published site, after the old Zola site's Terminus look: light text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name and page title carry faint scan lines; both effects go for readers who ask for reduced motion. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
 
-Contrast against the background (WCAG AA needs 4.5:1): text 15:1, accent 8.7:1, muted 6.7:1.
+Contrast against the background (WCAG AA needs 4.5:1): text 15:1, accent 9:1, muted 6.7:1.
 
 ```css
 :root {
   --bg: #211f1a;
   --fg: whitesmoke;
-  --accent: rgb(255 168 106);
+  --accent: #ffb000;
   --muted: #a6a5a3;
-  --glow: 0 0 8px rgb(255 168 106 / .5);
+  --glow: 0 0 8px rgb(255 176 0 / .5);
   color-scheme: dark;
 }
 body {
@@ -30,10 +30,10 @@ a:hover { text-decoration-thickness: 2px; }
 .skip { position: absolute; left: -100vw; }
 .skip:focus { left: 1rem; top: 1rem; padding: .25rem .5rem; background: var(--bg); }
 
-/* The site name: an orange block, as on the old site */
+/* The site name: an amber block */
 header .site {
   display: inline-block; padding: .2rem .6rem; font-weight: bold; text-decoration: none; text-shadow: none;
-  color: var(--bg); background: var(--accent); box-shadow: 0 0 12px rgb(255 168 106 / .45);
+  color: var(--bg); background: var(--accent); box-shadow: 0 0 12px rgb(255 176 0 / .45);
 }
 nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 2.5rem; }
 
