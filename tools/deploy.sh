@@ -10,5 +10,5 @@ site="$root/space/_site"
 # A build empties _site/ first: copying a half-built site with --delete would empty the live one.
 [ -f "$site/index.html" ] && [ -f "$site/feed.xml" ] || { echo "deploy: no complete build in $site" >&2; exit 1; }
 rsync -a --delete --rsync-path=openrsync \
-  -e "ssh -i '$DEPLOY_KEY' -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+  -e "ssh -i '$DEPLOY_KEY' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" \
   "$site/" "$DEPLOY_HOST:$DEPLOY_PATH"
