@@ -1,0 +1,15 @@
+/* Shows feed.xml readably in browsers without XSLT (Chrome removed it); feed.xsl is used where XSLT works.
+   It styles the raw RSS elements, so titles can't be links. Colours as in the site's Style page. */
+* { display: none; }
+rss, channel, channel > title, channel > description, item, item > title, item > pubDate, item > description { display: block; }
+rss {
+  max-width: 49rem; margin: 0 auto; padding: 2rem 1.25rem;
+  font: 1rem/1.6 ui-monospace, "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  color: #efe6d4; background: #221e17;
+}
+channel > title { font-size: 1.45rem; font-weight: bold; color: #ffb000; border-bottom: 3px dotted #ffb000; padding-bottom: .4rem; }
+channel > description { color: #b2a388; margin: .5rem 0 1rem; }
+channel > description::after { content: " This is a web feed: to follow new posts, copy this page's address into your feed reader."; }
+item { padding: .75rem 0; border-bottom: 1px solid rgb(239 230 212 / .14); }
+item > title { color: #ffb000; font-weight: bold; }
+item > pubDate { color: #b2a388; font-size: .9rem; }
