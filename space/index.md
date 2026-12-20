@@ -6,11 +6,11 @@ description: "Community centred education research, data science and equitable o
 ---
 ![Charcoal-style drawing of Jason Locklin in front of charts and graphs](images/profile1.jpg)
 
-> “Let the Dataset Change Your Mindset.”
+> LET the Dataset CHANGE Your MINDSET.
 
-Research and Organizational Transformation leader. I use evidence and data to improve education outcomes: community centred education research, data science, and equitable organizational transformation.
+Research, Analytics, and Organizational Transformation. I apply technology, evidence, and data analytics to improve education outcomes: education research, organizational analytics, data science, and equitable system transformation.
 
-[[About|About my work]] · [[Jason_Locklin_Resume.pdf|Résumé]] · [Email](mailto:jason@locklin.science)
+[[About|About Page]] · [[Jason_Locklin_Resume.pdf|Résumé]] · [Email](mailto:jason@locklin.science)
 
 [GitHub](https://github.com/JasonLocklin/) · [LinkedIn](https://www.linkedin.com/in/locklinjason/) · [Google Scholar](https://scholar.google.ca/citations?user=ZarRn1wAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-7777-9065) · [ResearchGate](https://www.researchgate.net/profile/Jason-Locklin-4) · [Mastodon](https://mastodon.bsd.cafe/@JL) · [Bluesky](https://bsky.app/profile/jason.locklin.science)
 
