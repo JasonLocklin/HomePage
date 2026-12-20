@@ -28,6 +28,9 @@ main > .p { display: flow-root; margin: 0 0 1.25rem; }  /* flow-root: stays a co
 
 a { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow); }
 a:hover { text-decoration-thickness: 2px; }
+/* The feed icon: inline SVG in the link's colour, with the same glow */
+a.feed { text-decoration: none; }
+a.feed svg { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor; filter: drop-shadow(0 0 4px rgb(255 176 0 / .5)); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { color: var(--bg); background: var(--accent); text-shadow: none; }
 .skip { position: absolute; left: -100vw; }
@@ -80,6 +83,7 @@ footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--rule
 
 @media (prefers-reduced-motion: reduce) {
   a, h1 { text-shadow: none; }
+  a.feed svg { filter: none; }
   header .site { box-shadow: none; }
   header .site, h1 { background-image: none; }
 }

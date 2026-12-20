@@ -37,7 +37,7 @@ Only posts (pages without `feed: false`) show their date. The menu links to page
       <a href="${root}uses.html">Uses</a>
       <a href="${root}links.html">Links</a>
       <a href="${root}tags.html">Tags</a>
-      <a href="${root}feed.xml">RSS</a>
+      <a class="feed" href="${root}feed.xml" aria-label="RSS feed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm-1-6v2a6.5 6.5 0 0 1 6.5 6.5h2A8.5 8.5 0 0 0 1 7.5Zm0-5v2A11.5 11.5 0 0 1 12.5 16h2A13.5 13.5 0 0 0 1 2.5Z"/></svg></a>
     </nav>
   </header>
   <main id="main">
@@ -46,7 +46,7 @@ Only posts (pages without `feed: false`) show their date. The menu links to page
     ${content}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>
-  <footer>© ${os.date("%Y")} ${site.title} · <a href="${root}feed.xml">RSS</a></footer>
+  <footer>© ${os.date("%Y")} ${site.title} · <a class="feed" href="${root}feed.xml" aria-label="RSS feed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm-1-6v2a6.5 6.5 0 0 1 6.5 6.5h2A8.5 8.5 0 0 0 1 7.5Zm0-5v2A11.5 11.5 0 0 1 12.5 16h2A13.5 13.5 0 0 0 1 2.5Z"/></svg></a></footer>
 </body>
 </html>
 ```
