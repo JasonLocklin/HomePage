@@ -24,7 +24,7 @@ body {
 
 /* SilverBullet writes paragraphs as <span class="p"> between <br/>s */
 main > br { display: none; }
-main > .p { display: block; margin: 0 0 1.25rem; }
+main > .p { display: flow-root; margin: 0 0 1.25rem; }  /* flow-root: stays a column beside a floated picture */
 
 a { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow); }
 a:hover { text-decoration-thickness: 2px; }
@@ -49,9 +49,14 @@ h4 { font-size: 1rem; }
 header .site, h1 { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
 
 .date, aside, footer, th, td:first-child { color: var(--muted); }
-blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--muted); }
+blockquote { display: flow-root; margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--muted); }
 hr { border: 0; border-top: 1px solid var(--rule); }
 img { display: block; width: auto; height: auto; max-height: 20rem; margin: 1.5rem 0; }
+/* The home page portrait sits left of the introduction; the next section starts below it */
+img[src*="images/profile1"] { float: left; max-height: 13rem; margin: .25rem 1.75rem 1rem 0; }
+main > .p:has(> img) { display: block; }  /* the float itself must stick out */
+main h2 { clear: both; }
+@media (max-width: 40rem) { img[src*="images/profile1"] { float: none; } }
 /* The portraits as a small CRT screen: a light warm tint, a tube's curved corners, and two masks that let
    the page show through: faint scan lines on every third row, and darker edges like a tube's vignette */
 img[src*="images/profile"] {
@@ -66,7 +71,7 @@ pre, code { font: inherit; }
 code { color: var(--accent); }
 pre { padding: .75rem 1rem; overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
 pre code { color: var(--fg); }
-table { width: 100%; border-collapse: collapse; }
+table { width: 100%; margin-bottom: 1.25rem; border-collapse: collapse; }
 th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th { font-weight: normal; }
 td:first-child { white-space: nowrap; }
