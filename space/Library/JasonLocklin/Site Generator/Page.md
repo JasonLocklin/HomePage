@@ -12,7 +12,7 @@ The layout for every page of the site. The [[Library/JasonLocklin/Site Generator
 * `site`: the site settings from the `ssg` configuration (`site.title`, `site.baseUrl`, …)
 * any global, such as `ssg`
 
-Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The menu links to pages by their file names; a new menu page needs a line here.
+Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The `rel="me"` link lets Mastodon verify that the site and the Mastodon profile belong to the same person. The menu links to pages by their file names; a new menu page needs a line here.
 
 ```html
 <!doctype html>
@@ -24,6 +24,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
   <meta name="description" content="${description}">
   <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="${root}style.css">
+  <link rel="me" href="https://mastodon.bsd.cafe/@JL">
   <link rel="alternate" type="application/rss+xml" title="${site.title}" href="${root}feed.xml">
 </head>
 <body>
