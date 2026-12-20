@@ -61,8 +61,6 @@ img[src*="images/profile2"] { float: right; max-height: 15rem; margin: .25rem 0 
 main > .p:has(> img) { display: block; }  /* the float itself must stick out */
 main h2, main ul, main ol { clear: both; }
 @media (max-width: 40rem) { img[src*="images/profile"] { float: none; } }
-/* Phones: a table's third column (the tags on Pages) gives way; every page shows its own tags */
-@media (max-width: 30rem) { th:nth-child(3), td:nth-child(3) { display: none; } }
 /* The portraits as a small CRT screen: a light warm tint, a tube's curved corners, and two masks that let
    the page show through: faint scan lines on every third row, and darker edges like a tube's vignette */
 img[src*="images/profile"] {

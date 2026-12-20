@@ -8,9 +8,12 @@
 #   ln -s "$PWD/tools/hooks/post-commit" "$(git rev-parse --git-common-dir)/hooks/post-commit"
 root=$(git rev-parse --show-toplevel)
 [ -f "$root/.env" ] && [ -d "$root/space/_site" ] || exit 0
+# Only the published branch deploys: hooks are shared by every branch and checkout of the repository.
+[ "$(git -C "$root" branch --show-current)" = silverbullet ] || exit 0
 . "$root/.env"
 [ -n "$DEPLOY_KEY" ] && [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_PATH" ] || exit 0
+# -m skips empty folders, so a renamed folder of pages leaves none behind on the server.
 # A commit is already made, so a failed copy only reports; run the hook again to retry.
-rsync -a --delete -e "ssh -i '$DEPLOY_KEY' -o BatchMode=yes" "$root/space/_site/" "$DEPLOY_HOST:$DEPLOY_PATH" &&
+rsync -a -m --delete -e "ssh -i '$DEPLOY_KEY' -o BatchMode=yes" "$root/space/_site/" "$DEPLOY_HOST:$DEPLOY_PATH" &&
   echo "Site copied to $DEPLOY_HOST:$DEPLOY_PATH"
 exit 0

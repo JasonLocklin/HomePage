@@ -1,5 +1,5 @@
 # LAN preview of the built site. From the repository root: caddy run --config Caddyfile
-# Visitors can drop ".html": /posts/r-language serves posts/r-language.html.
+# Visitors can drop ".html": /pages/r-language serves pages/r-language.html.
 {
 	admin off
 	auto_https off
