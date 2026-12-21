@@ -67,10 +67,11 @@ a:has(> img[src*="images/icons/"]) { white-space: nowrap; }  /* the icon stays w
 pre, code { font: inherit; }
 code { color: var(--accent); }
 /* Long lines wrap: a box that scrolls sideways can't be reached by keyboard without a tabindex */
-pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background-color: var(--panel); border: 1px solid var(--rule); }
-pre { color: var(--accent); text-shadow: 0 0 2px var(--glow-color); }   /* a tight glow keeps code sharp */
+pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background-color: var(--panel); border: 1px solid var(--rule);
+      color: var(--accent); text-shadow: 0 0 2px var(--glow-color);   /* a tight glow keeps code sharp */
+      clear: both; }   /* below a diagram, not beside it, so code lines keep the full width */
 pre .b { font-weight: bold; }                          /* brackets */
-pre .c { color: var(--muted); text-shadow: none; }     /* comments */
+pre .c { color: #c9a46e; text-shadow: none; }          /* comments: warm tan, dimmer than the amber, 7:1 */
 table { width: 100%; margin-bottom: 1.25rem; border-collapse: collapse; }
 th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th { font-weight: normal; }
