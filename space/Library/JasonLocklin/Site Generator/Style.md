@@ -70,8 +70,8 @@ code { color: var(--accent); }
 pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background-color: var(--panel); border: 1px solid var(--rule);
       color: var(--accent); text-shadow: 0 0 2px var(--glow-color);   /* a tight glow keeps code sharp */
       clear: both; }   /* below a diagram, not beside it, so code lines keep the full width */
-pre .b { font-weight: bold; }                          /* brackets */
-pre .c { color: #c9a46e; text-shadow: none; }          /* comments: warm tan, dimmer than the amber, 7:1 */
+pre .b { font-weight: 900; color: #ffd27a; }           /* brackets: as heavy as the font goes, the diagrams' light amber */
+pre .c { font-weight: 300; color: #c9a46e; text-shadow: none; }   /* comments: light where the font has it, warm tan, 7:1 */
 table { width: 100%; margin-bottom: 1.25rem; border-collapse: collapse; }
 th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th { font-weight: normal; }
