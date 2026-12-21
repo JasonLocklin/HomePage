@@ -13,8 +13,8 @@ for root, _, files in os.walk(site):
             continue
         page = os.path.join(root, f)
         for attr, url in re.findall(r'(href|src)="([^"]*)"', open(page).read()):
-            if re.match(r"^[a-z]+:", url):
-                continue  # external link
+            if re.match(r"^([a-z]+:|//)", url):
+                continue  # external link: https:, mailto:, //host/
             checked += 1
             path, _, frag = url.partition("#")
             target = os.path.normpath(os.path.join(root, urllib.parse.unquote(path))) if path else page

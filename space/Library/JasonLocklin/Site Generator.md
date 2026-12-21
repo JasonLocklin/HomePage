@@ -130,6 +130,21 @@ ssg = ssg or {}
 -- the pages next to this one.
 local templateFolder = "Library/JasonLocklin/Site Generator/"
 
+--- Reports a problem the build can't fix by itself: in the output of
+--- `sb lua`, and as a notification in the editor. The build carries on.
+--- @param message string
+local function warn(message)
+  print(message)
+  editor.flashNotification(message, "error")
+end
+
+--- Writes a text file into _site/. writeFile takes bytes, hence utf8Encode.
+--- @param path string
+--- @param text string
+local function writeText(path, text)
+  space.writeFile("_site/" .. path, encoding.utf8Encode(text))
+end
+
 ---------------------------------------------------------------------------
 -- Choosing what to publish
 ---------------------------------------------------------------------------
@@ -265,9 +280,10 @@ end
 --- @param path string a page name or file path
 --- @return string
 local function outPath(path)
-  -- Split off an extension such as ".png"; a page has none.
+  -- Split off a file's extension, such as ".png". A page's name can end in
+  -- one too ("Release 2.0"), so a page always gets ".html".
   local base, ext = path:match("^(.-)(%.%w+)$")
-  if not base then base, ext = path, ".html" end
+  if not base or space.pageExists(path) then base, ext = path, ".html" end
   local parts = {}
   for part in base:gmatch("[^/]+") do table.insert(parts, slug(part)) end
   return table.concat(parts, "/") .. ext
@@ -325,13 +341,14 @@ end
 --- [[Posts/Hello#Intro]] becomes href="/Posts/Hello%23Intro", #garden becomes
 --- href="/tag%3Agarden", and a picture becomes src=".fs/Posts/pic.png". Each
 --- one gets `root` in front: "../" style for pages, the full baseUrl for the
---- feed. External links (https://…) don't start with "/", so they stay.
+--- feed. External links (https://…, or //host/… without the https:) stay.
 --- @param html string
 --- @param root string
 --- @return string
 local function rewriteLinks(html, root)
   html = html:gsub('="%.fs/', '="/')          -- pictures: same root paths
   return (html:gsub('(%a+)="/([^"]*)"', function(attr, target)
+    if target:sub(1, 1) == "/" then return nil end   -- //host/…: nil keeps it
     -- Split "Page#Header" into the page and the header.
     local path, anchor = encoding.urlDecode(target):match("^([^#]*)#?(.*)$")
     local hash = anchor ~= "" and ("#" .. slug(anchor)) or ""
@@ -346,12 +363,17 @@ local function rewriteLinks(html, root)
 end
 
 --- Gives headers ids, so [[Page#Header]] links have something to land on.
---- SilverBullet's HTML has none, because its editor doesn't need them.
+--- SilverBullet's HTML has none, because its editor doesn't need them. A
+--- repeated header gets "-2", "-3", …: links reach the first, ids stay unique.
 --- @param html string
 --- @return string
 local function addHeaderIds(html)
+  local used = {}
   return (html:gsub("<h(%d)>(.-)</h%1>", function(level, inner)
-    return "<h" .. level .. ' id="' .. slug(inner) .. '">' .. inner .. "</h" .. level .. ">"
+    local id, n = slug(inner), 1
+    while used[id] do n = n + 1; id = slug(inner) .. "-" .. n end
+    used[id] = true
+    return "<h" .. level .. ' id="' .. id .. '">' .. inner .. "</h" .. level .. ">"
   end))
 end
 
@@ -359,10 +381,12 @@ end
 --- and `pre .c`: brackets, and a comment: from "# " (so a CSS #fff isn't
 --- one) or "//", at a line's start or after a space, to the line's end. With
 --- no rules per language, a " # " inside a string reads as a comment too.
+--- A <pre> written as HTML, with tags of its own, stays as it is.
 --- @param html string
 --- @return string
 local function markCode(html)
   return (html:gsub("(<pre[^>]*>)(.-)</pre>", function(open, body)
+    if body:gsub("<br/>", ""):find("<") then return nil end   -- nil keeps it
     local lines = {}
     -- SilverBullet ends lines with <br/> and writes some spaces as &nbsp;
     for line in (body:gsub("&nbsp;", " ") .. "<br/>"):gmatch("(.-)<br/>") do
@@ -391,8 +415,7 @@ function ssg.diagram(source)
     return pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 })
   end)
   if not ok then
-    print("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
-    editor.flashNotification("Can't draw a diagram: " .. tostring(drawn), "error")
+    warn("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
     return nil
   end
   local svg = drawn.svg:gsub("^<svg[^>]*>", function(tag)
@@ -400,7 +423,7 @@ function ssg.diagram(source)
   end)
   local side = source:match("%%%%%s*float:%s*left") and "-left" or ""  -- Diagrams floats *-left.svg left
   local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. side .. ".svg"
-  space.writeFile("_site/" .. path, encoding.utf8Encode(svg))
+  writeText(path, svg)
   local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
   return "![" .. alt .. "](" .. path .. ")"
 end
@@ -429,13 +452,6 @@ end
 ---------------------------------------------------------------------------
 -- The build
 ---------------------------------------------------------------------------
-
---- Writes a text file into _site/. writeFile takes bytes, hence utf8Encode.
---- @param path string
---- @param text string
-local function writeText(path, text)
-  space.writeFile("_site/" .. path, encoding.utf8Encode(text))
-end
 
 --- An RFC 822 date, as RSS wants it, from a "YYYY-MM-DD" date.
 --- @param d string
@@ -468,6 +484,15 @@ end
 --- Builds the whole site into _site/, from scratch every time.
 function ssg.build()
   local site = config.get("ssg")
+  -- Two names can make one file ("Hello World", "hello world"): the second
+  -- would overwrite the first, so say so. Each output path -> its source.
+  local made = {}
+  local function claim(name)
+    local path = outPath(name)
+    if made[path] then warn(made[path] .. " and " .. name .. " both become " .. path .. "; rename one") end
+    made[path] = name
+    return path
+  end
   -- 1. Delete the last build, so renamed pages and new drafts leave nothing behind.
   for _, f in ipairs(space.listFiles()) do
     if f.name:match("^_site/") then space.deleteFile(f.name) end
@@ -475,7 +500,7 @@ function ssg.build()
   -- 2. Every published page, wrapped in the Page layout.
   for _, p in ipairs(query[[from p = index.contentPages() where isPublished(p)]]) do
     local links = backlinks(p.name)
-    writeText(outPath(p.name), render("Page", {
+    writeText(claim(p.name), render("Page", {
       page = p,                       -- the page object: name, date, tags, every field
       title = ssg.escape(ssg.title(p)),
       description = ssg.escape(p.description or site.description),
@@ -489,7 +514,7 @@ function ssg.build()
   for _, f in ipairs(space.listFiles()) do
     if not f.name:match("%.md$") and not f.name:match("^Library/")
        and not f.name:match("^[%._]") then
-      space.writeFile("_site/" .. outPath(f.name), space.readFile(f.name))
+      space.writeFile("_site/" .. claim(f.name), space.readFile(f.name))
     end
   end
   -- 4. The stylesheet (Style, then Diagrams) and the feed.

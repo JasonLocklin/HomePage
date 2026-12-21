@@ -131,3 +131,13 @@ You'll keep the library in your own space and website repo, not install it from 
 * **In the generator, not an add-on library.** A separate library needed two hooks in the generator, for code blocks and for CSS. Diagrams were their only user, so the code moved here, about 58 lines shorter. The look stays its own page, [[Library/JasonLocklin/Site Generator/Diagrams]].
 * **Only fences at the start of a line** become pictures, so an indented example of a fence stays text.
 * **A diagram that can't be drawn** stays as code, and the build shows a notification, so it can't go live unnoticed.
+
+# Pass 9: code blocks and an audit (2026-12-21)
+
+* **Code blocks** are marked the same way in every language: brackets, and comments from `# ` or `//` to the line's end (`markCode`). No rules per language, so the code stays short and a few comments (Lua's `--`, CSS's `/* */`) stay unmarked.
+* **A page name with a dot** ("Release 2.0") was written without `.html`. Now a page always gets `.html`; only other names keep their extension.
+* **A repeated header** ("Notes" twice) gave two equal ids. The second now gets `-2`.
+* **`//host/…` links** were taken for local pages. They stay as written.
+* **A `<pre>` written as HTML** inside a paragraph stays as written.
+* **Two names that make one file** ("Hello World" and "hello world") lost one page without a word. Here a warning was simpler than a fix: the build says which two, and you rename one. `warn` prints it for `sb lua` and shows it in the editor; a diagram that can't be drawn uses it too.
+* **The site title** is escaped in the Page template.
