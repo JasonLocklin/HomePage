@@ -1,7 +1,7 @@
 ---
 description: The site's CSS, written to _site/style.css as it is.
 ---
-The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name, page titles, quotes and portraits carry faint scan lines. Nothing moves. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
+The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name, page titles, quotes, code blocks and portraits carry faint scan lines. Code blocks are amber, with brackets in bold and comments dimmed, the same in every language (the generator marks them). Nothing moves. Nothing is loaded from elsewhere. It's a `css` block, not `space-style`, so it styles the website and leaves the SilverBullet editor alone.
 
 Every colour shares the amber's hue (38° to 41°), so the page reads as one palette; lines and panels are tints of the text and background colours. Contrast against the background (WCAG AA needs 4.5:1): text 13.4:1, amber 9:1, muted 6.7:1.
 
@@ -48,7 +48,7 @@ h1 { font-size: 1.45rem; color: var(--accent); text-shadow: var(--glow), 0 0 18p
      padding-bottom: .4rem; border-bottom: 3px dotted var(--accent); }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.1rem; }
-header .site, h1, blockquote { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
+header .site, h1, blockquote, pre { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
 
 .date, aside, footer, th, td:first-child { color: var(--muted); }
 blockquote { display: flow-root; margin: 1.5rem 0; padding: .25rem 1rem; border-left: 2px solid var(--accent);
@@ -67,8 +67,10 @@ a:has(> img[src*="images/icons/"]) { white-space: nowrap; }  /* the icon stays w
 pre, code { font: inherit; }
 code { color: var(--accent); }
 /* Long lines wrap: a box that scrolls sideways can't be reached by keyboard without a tabindex */
-pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--rule); }
-pre code { color: var(--fg); }
+pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background-color: var(--panel); border: 1px solid var(--rule); }
+pre { color: var(--accent); text-shadow: 0 0 2px var(--glow-color); }   /* a tight glow keeps code sharp */
+pre .b { font-weight: bold; }                          /* brackets */
+pre .c { color: var(--muted); text-shadow: none; }     /* comments */
 table { width: 100%; margin-bottom: 1.25rem; border-collapse: collapse; }
 th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th { font-weight: normal; }

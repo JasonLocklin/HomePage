@@ -23,7 +23,7 @@ The code below is meant to be read top to bottom, in five parts:
 1. **Settings and the page schema** (first block). Declares the `ssg` settings, and tells SilverBullet which frontmatter fields a page of this site has, so the editor warns about a missing `description` or a badly written `date`.
 2. **Choosing what to publish**: `isPublished` decides which pages exist on the site, and `ssg.recent` which of them are listed as recent pages. Everything else starts from these two.
 3. **Names and paths**: `slug`, `outPath` and `rootOf` turn page names into file names and relative links.
-4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), `ssg.diagram` draws the ` ```mermaid ` blocks, then `rewriteLinks` and `addHeaderIds` fix up the result for a static site.
+4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), `ssg.diagram` draws the ` ```mermaid ` blocks, then `rewriteLinks` and `addHeaderIds` fix up the result for a static site, and `markCode` marks brackets and comments in code blocks for the stylesheet.
 5. **The build**: `ssg.build` runs everything in four numbered steps, filling in the templates with `render`, and `feed` writes the RSS feed.
 
 Names starting with `ssg.` are the **public** part: pages, templates and your own scripts can call them. The rest are `local` helpers, visible only inside this block. That follows the conventions on SilverBullet's own documentation page `Reference/Space Lua/Conventions`: one namespace table per library, `local` for everything else, camelCase names, two-space indents, and `---` comments with `@param` and `@return` above each function, which SilverBullet reads as the function's documentation (try `spacelua.describe("ssg.recent")` in the Console).
@@ -355,6 +355,28 @@ local function addHeaderIds(html)
   end))
 end
 
+--- Marks code blocks the same way in every language, for Style's `pre .b`
+--- and `pre .c`: brackets, and a comment: from "# " (so a CSS #fff isn't
+--- one) or "//", at a line's start or after a space, to the line's end. With
+--- no rules per language, a " # " inside a string reads as a comment too.
+--- @param html string
+--- @return string
+local function markCode(html)
+  return (html:gsub("(<pre[^>]*>)(.-)</pre>", function(open, body)
+    local lines = {}
+    -- SilverBullet ends lines with <br/> and writes some spaces as &nbsp;
+    for line in (body:gsub("&nbsp;", " ") .. "<br/>"):gmatch("(.-)<br/>") do
+      local s = " " .. line
+      local at = math.min(s:find("%s#%s") or #s + 1, s:find("%s//") or #s + 1)
+      local code = s:sub(2, at):gsub("[%(%)%[%]{}]", '<span class="b">%0</span>')
+      local comment = s:sub(at + 1)
+      if comment ~= "" then comment = '<span class="c">' .. comment .. "</span>" end
+      table.insert(lines, code .. comment)
+    end
+    return open .. table.concat(lines, "<br/>") .. "</pre>"
+  end))
+end
+
 --- Draws a Mermaid diagram with Pele into _site/diagrams/ as an SVG file,
 --- with the Diagrams page's CSS inside it, and returns Markdown showing it.
 --- The file is named by the diagram's text, so an unchanged diagram keeps its name.
@@ -401,7 +423,7 @@ local function toHtml(md, pageName, root)
     return drawn and "\n" .. drawn
   end):sub(2)
   local html = markdown.markdownToHtml(expanded)
-  return addHeaderIds(rewriteLinks(html, root or rootOf(pageName)))
+  return markCode(addHeaderIds(rewriteLinks(html, root or rootOf(pageName))))
 end
 
 ---------------------------------------------------------------------------
