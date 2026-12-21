@@ -11,6 +11,7 @@ files:
 - Site Generator/New Page.md
 - Site Generator/Unsupported.md
 - Site Generator/Review.md
+- Themes/Amber CRT.md
 ---
 # Site generator
 
@@ -70,7 +71,7 @@ config.set("ssg", {
 })
 ```
 
-The layout and CSS are ordinary pages next to this one: [[Library/JasonLocklin/Site Generator/Page]], [[Library/JasonLocklin/Site Generator/Feed]], [[Library/JasonLocklin/Site Generator/Feed Item]], [[Library/JasonLocklin/Site Generator/Style]] and [[Library/JasonLocklin/Site Generator/Diagrams]]. Edit them in place.
+The layout and CSS are ordinary pages next to this one: [[Library/JasonLocklin/Site Generator/Page]], [[Library/JasonLocklin/Site Generator/Feed]], [[Library/JasonLocklin/Site Generator/Feed Item]], [[Library/JasonLocklin/Site Generator/Style]] and [[Library/JasonLocklin/Site Generator/Diagrams]]. Edit them in place. [[Library/JasonLocklin/Themes/Amber CRT]] is an editor theme in the diagrams' colours.
 
 See [[Library/JasonLocklin/Site Generator/Unsupported]] for what the generator leaves out on purpose, and [[Library/JasonLocklin/Site Generator/Review]] for why it looks the way it does.
 
