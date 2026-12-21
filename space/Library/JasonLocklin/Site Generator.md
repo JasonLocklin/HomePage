@@ -7,13 +7,14 @@ files:
 - Site Generator/Feed.md
 - Site Generator/Feed Item.md
 - Site Generator/Style.md
+- Site Generator/Diagrams.md
 - Site Generator/New Page.md
 - Site Generator/Unsupported.md
 - Site Generator/Review.md
 ---
 # Site generator
 
-Turns this space into a static website in `_site/`: one HTML file per published page, the pictures and other files they use, `style.css` and `feed.xml`. Serve that folder directly or copy it to any static host.
+Turns this space into a static website in `_site/`: one HTML file per published page, the pictures and other files they use, a picture for each diagram, `style.css` and `feed.xml`. Serve that folder directly or copy it to any static host.
 
 # Reading the code
 The code below is meant to be read top to bottom, in five parts:
@@ -21,7 +22,7 @@ The code below is meant to be read top to bottom, in five parts:
 1. **Settings and the page schema** (first block). Declares the `ssg` settings, and tells SilverBullet which frontmatter fields a page of this site has, so the editor warns about a missing `description` or a badly written `date`.
 2. **Choosing what to publish**: `isPublished` decides which pages exist on the site, and `ssg.recent` which of them are listed as recent pages. Everything else starts from these two.
 3. **Names and paths**: `slug`, `outPath` and `rootOf` turn page names into file names and relative links.
-4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), then `rewriteLinks` and `addHeaderIds` fix up the result for a static site.
+4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), `ssg.diagram` draws the ` ```mermaid ` blocks, then `rewriteLinks` and `addHeaderIds` fix up the result for a static site.
 5. **The build**: `ssg.build` runs everything in four numbered steps, filling in the templates with `render`, and `feed` writes the RSS feed.
 
 Names starting with `ssg.` are the **public** part: pages, templates and your own scripts can call them. The rest are `local` helpers, visible only inside this block. That follows the conventions on SilverBullet's own documentation page `Reference/Space Lua/Conventions`: one namespace table per library, `local` for everything else, camelCase names, two-space indents, and `---` comments with `@param` and `@return` above each function, which SilverBullet reads as the function's documentation (try `spacelua.describe("ssg.recent")` in the Console).
@@ -45,6 +46,19 @@ The `Site: Build` command calls `ssg.build()`. From a shell, `sb lua 'ssg.build(
 * **Other fields** are welcome, such as a `shortTitle`. The templates don't use them, but Lua in your pages and templates can.
 * **New pages**: `Site: New Page` makes one from [[Library/JasonLocklin/Site Generator/New Page]], with every field above in its frontmatter.
 
+# Diagrams
+Write a diagram as a fenced ` ```mermaid ` block:
+
+    ```mermaid
+    flowchart LR
+      accTitle: How a page is published
+      Write --> Build --> Publish
+    ```
+
+In the editor, the [[Library/silverbulletmd/Pele]] library draws it. `Site: Build` asks the same Pele to draw it once, phone-narrow, into a picture file in `_site/diagrams/`, with the look of [[Library/JasonLocklin/Site Generator/Diagrams]] inside the file, so it looks the same in feed readers. From 48rem (768 px) wide it sits on the right of the text, or on the left with a line `%% float: left` (a Mermaid comment). On a narrower screen it goes across the page. `accTitle:` gives the picture its alt text; without one it is "Diagram". The site gets no script.
+
+This needs Pele, with its bundle downloaded for offline use (**Pele: Download bundle for offline use**). Without Pele, or for a diagram Pele can't read, the block stays as code, and the build shows why in a notification.
+
 # Settings and templates
 Change settings in a `space-lua` block on [[Library/Config]], not here, so updating this library never overwrites them:
 
@@ -56,7 +70,7 @@ config.set("ssg", {
 })
 ```
 
-The layout and CSS are ordinary pages next to this one: [[Library/JasonLocklin/Site Generator/Page]], [[Library/JasonLocklin/Site Generator/Feed]], [[Library/JasonLocklin/Site Generator/Feed Item]] and [[Library/JasonLocklin/Site Generator/Style]]. Edit them in place.
+The layout and CSS are ordinary pages next to this one: [[Library/JasonLocklin/Site Generator/Page]], [[Library/JasonLocklin/Site Generator/Feed]], [[Library/JasonLocklin/Site Generator/Feed Item]], [[Library/JasonLocklin/Site Generator/Style]] and [[Library/JasonLocklin/Site Generator/Diagrams]]. Edit them in place.
 
 See [[Library/JasonLocklin/Site Generator/Unsupported]] for what the generator leaves out on purpose, and [[Library/JasonLocklin/Site Generator/Review]] for why it looks the way it does.
 
@@ -111,8 +125,8 @@ tag.define {
 -- table if it already exists (see "Lua you'll meet here" above).
 ssg = ssg or {}
 
--- The folder holding the Page, Feed, Feed Item and Style templates: the
--- pages next to this one.
+-- The folder holding the templates (Page, Feed, Feed Item, Style, Diagrams):
+-- the pages next to this one.
 local templateFolder = "Library/JasonLocklin/Site Generator/"
 
 ---------------------------------------------------------------------------
@@ -340,6 +354,34 @@ local function addHeaderIds(html)
   end))
 end
 
+--- Draws a Mermaid diagram with Pele into _site/diagrams/ as an SVG file,
+--- with the Diagrams page's CSS inside it, and returns Markdown showing it.
+--- The file is named by the diagram's text, so an unchanged diagram keeps its name.
+--- toHtml calls it during a build. Called from a page, it writes into _site/ too.
+--- @param source string Mermaid text
+--- @return string? Markdown, or nil when Pele can't draw it (or isn't installed)
+function ssg.diagram(source)
+  local ok, drawn = pcall(function()
+    -- 340 px fits a 360 px phone; Pele turns wide flowcharts vertical. It sizes
+    -- the boxes to the labels in this font, and the picture shows them in
+    -- --pele-font, a monospace too. The padding leaves room for the glow.
+    return pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 })
+  end)
+  if not ok then
+    print("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
+    editor.flashNotification("Can't draw a diagram: " .. tostring(drawn), "error")
+    return nil
+  end
+  local svg = drawn.svg:gsub("^<svg[^>]*>", function(tag)
+    return tag .. "<style><![CDATA[" .. codeBlock(templateFolder .. "Diagrams") .. "]]></style>"
+  end)
+  local side = source:match("%%%%%s*float:%s*left") and "-left" or ""  -- Diagrams floats *-left.svg left
+  local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. side .. ".svg"
+  space.writeFile("_site/" .. path, encoding.utf8Encode(svg))
+  local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
+  return "![" .. alt .. "](" .. path .. ")"
+end
+
 --- Markdown to HTML, as page `pageName` would show it. expandMarkdown runs
 --- its `${…}` and transclusions as that page, leaving plain Markdown and HTML,
 --- and markdownToHtml renders that, dropping frontmatter. (markdownToHtml's
@@ -350,6 +392,13 @@ end
 --- @return string HTML
 local function toHtml(md, pageName, root)
   local expanded = markdown.expandMarkdown(md, { pageName = pageName })
+  -- Each ```mermaid block becomes a picture; when ssg.diagram returns nil,
+  -- so does the gsub function, which leaves the block as it is. The "\n" in
+  -- front matches only fences at the start of a line: an indented example stays text.
+  expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", function(source)
+    local drawn = ssg.diagram(source)
+    return drawn and "\n" .. drawn
+  end):sub(2)
   local html = markdown.markdownToHtml(expanded)
   return addHeaderIds(rewriteLinks(html, root or rootOf(pageName)))
 end
@@ -420,8 +469,8 @@ function ssg.build()
       space.writeFile("_site/" .. outPath(f.name), space.readFile(f.name))
     end
   end
-  -- 4. The stylesheet and the feed.
-  writeText("style.css", codeBlock(templateFolder .. "Style"))
+  -- 4. The stylesheet (Style, then Diagrams) and the feed.
+  writeText("style.css", codeBlock(templateFolder .. "Style") .. "\n" .. codeBlock(templateFolder .. "Diagrams"))
   writeText("feed.xml", feed(site))
 end
 

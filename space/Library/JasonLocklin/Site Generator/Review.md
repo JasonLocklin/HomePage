@@ -123,3 +123,11 @@ You'll keep the library in your own space and website repo, not install it from 
 * **Dropped the `templates` setting** and the copy-to-`Library/Site/` step. The templates are the pages next to the library page, edited in place, and the code finds them through one `local templateFolder`.
 * **Kept the library shape** (`name`, `tags: meta/library`, `files`). It costs nothing, and publishing it later stays possible.
 * **Kept settings in [[Library/Config]]**, so the code is the same in every space and only the settings differ.
+
+# Pass 8: diagrams (2026-12-21)
+
+` ```mermaid ` blocks become SVG pictures, drawn by the Pele library at build time (see Diagrams on [[Library/JasonLocklin/Site Generator]]).
+* **Files, not inline SVG.** `markdownToHtml` escapes `&` again inside raw HTML, so inline SVG needed workarounds. A picture file needs none, and feed readers show it too.
+* **In the generator, not an add-on library.** A separate library needed two hooks in the generator, for code blocks and for CSS. Diagrams were their only user, so the code moved here, about 58 lines shorter. The look stays its own page, [[Library/JasonLocklin/Site Generator/Diagrams]].
+* **Only fences at the start of a line** become pictures, so an indented example of a fence stays text.
+* **A diagram that can't be drawn** stays as code, and the build shows a notification, so it can't go live unnoticed.
