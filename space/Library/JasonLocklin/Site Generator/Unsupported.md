@@ -7,13 +7,13 @@ description: Features and edge cases the site generator leaves out on purpose, a
 
 # Pages and dates
 * **Every page with a `date` that has come is published.** A page with no `date`, or a future one, is a draft. There is no other way to keep a page private: keep private notes in another space.
-* **Write dates as `YYYY-MM-DD`.** Any other format sorts wrongly, and the editor warns about it. A time after the date (`2026-12-10T08:00`) is fine.
+* **Write dates as `YYYY-MM-DD`.** The editor warns about any other format, and the build stops at it. A time after the date (`2026-12-10T08:00`) is fine.
 * **"Today" is the date where the build runs.** A page dated today goes live with the first build of the day, in the time zone of the browser or server running the build.
 * **A draft's pictures are still copied**, and links to a draft become dead links until it's published.
 * **Every page needs a `description`.** The editor warns when one is missing, but the build doesn't stop: the page gets the site's description instead.
 * **During a build, `_CTX.currentPage` only carries the page name.** To read a page's own fields from inside it, use `ssg.page(_CTX.currentPage.name)`.
-* **Two names that make the same slug publish to the same file**, such as `First frost` and `first-frost`, or names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
-* **Don't end a page name with something that looks like a file extension**, such as `Notes v1.2`. It is treated as a file and doesn't get `.html`.
+* **Two names can't make the same slug**, because they would publish to the same file and the build stops. Examples are `First frost` and `first-frost`, and names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
+* **A `#tag` needs a page without `feed: false`.** The Tags page lists only recent pages, so the build stops at a hashtag that no recent page carries.
 
 # Links and files
 * **Write every local path from the space root.** `[[Garden/Composting]]` and `![A picture](Posts/frost.png)` work. Relative paths starting with `./` or `../` don't: the wiki link becomes a dead `#` link and the picture shows "Error loading image".
@@ -29,9 +29,10 @@ description: Features and edge cases the site generator leaves out on purpose, a
 * **Helpers used by pages live under `Library/`.** Since SilverBullet 3, `space-lua` blocks run only there.
 
 # Headers
-* **Header links land on the first header with that text.** Ids are slugs of the header text (`## My Header` becomes `my-header`), so two headers with the same text on one page, including ones pulled in by a transclusion, share an id.
+* **Header links land on the first header with that text.** Ids are slugs of the header text (`## My Header` becomes `my-header`), and a repeated header, including one pulled in by a transclusion, gets `-2`, `-3` and so on.
 
 # Looks
+* **Comments in code blocks are found without rules per language.** `# ` and `//` start one, so Python's `7 // 2` is dimmed from the `//`. Lua's `--` and CSS's `/* */` aren't dimmed.
 * **Admonitions** (`> **note** Note`) come out as plain block quotes, with no class to style them by.
 * **The site doesn't use SilverBullet's own styles.** All the styling is in [[Library/JasonLocklin/Site Generator/Style]].
 * **Pages don't show their tags**, to keep [[Library/JasonLocklin/Site Generator/Page]] short.

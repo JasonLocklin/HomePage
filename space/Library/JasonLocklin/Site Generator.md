@@ -18,13 +18,14 @@ files:
 Turns this space into a static website in `_site/`: one HTML file per published page, the pictures and other files they use, a picture for each diagram, `style.css` and `feed.xml`. Serve that folder directly or copy it to any static host.
 
 # Reading the code
-The code below is meant to be read top to bottom, in five parts:
+The code below is meant to be read top to bottom, in six parts:
 
 1. **Settings and the page schema** (first block). Declares the `ssg` settings, and tells SilverBullet which frontmatter fields a page of this site has, so the editor warns about a missing `description` or a badly written `date`.
 2. **Choosing what to publish**: `isPublished` decides which pages exist on the site, and `ssg.recent` which of them are listed as recent pages. Everything else starts from these two.
-3. **Names and paths**: `slug`, `outPath` and `rootOf` turn page names into file names and relative links.
-4. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), `ssg.diagram` draws the ` ```mermaid ` blocks, then `rewriteLinks` and `addHeaderIds` fix up the result for a static site, and `markCode` marks brackets and comments in code blocks for the stylesheet.
-5. **The build**: `ssg.build` runs everything in four numbered steps, filling in the templates with `render`, and `feed` writes the RSS feed.
+3. **Names and paths**: `ssg.slug`, `outPath` and `rootOf` turn page names into file names and relative links.
+4. **Templates**: `render` fills in the template pages, and `ssg.escape` makes text safe for HTML.
+5. **Markdown to HTML**: `toHtml` lets SilverBullet do the hard part (running `${…}`, transclusions, rendering), `ssg.diagram` draws the ` ```mermaid ` blocks, then `rewriteLinks` and `addHeaderIds` fix up the result for a static site, and `markCode` marks brackets and comments in code blocks for the stylesheet.
+6. **The build**: `ssg.build` runs everything in five numbered steps, and `feed` writes the RSS feed.
 
 Names starting with `ssg.` are the **public** part: pages, templates and your own scripts can call them. The rest are `local` helpers, visible only inside this block. That follows the conventions on SilverBullet's own documentation page `Reference/Space Lua/Conventions`: one namespace table per library, `local` for everything else, camelCase names, two-space indents, and `---` comments with `@param` and `@return` above each function, which SilverBullet reads as the function's documentation (try `spacelua.describe("ssg.recent")` in the Console).
 
@@ -38,6 +39,16 @@ The `Site: Build` command calls `ssg.build()`. From a shell, `sb lua 'ssg.build(
 * **`..`** joins strings, **`#list`** counts a list, **`~=`** means "not equal".
 * **String patterns**, Lua's small regular expressions: `%a` a letter, `%w` a letter or digit, `%s` space, `%p` punctuation, `.` any character, `[^/]` anything but `/`, `+` one or more, `-` as few as possible, `^` and `$` the start and end, `%` escapes a special character, and `( )` captures a part to return. `s:gsub(pattern, replacement)` replaces every match and returns the new string *and* a count; wrapping the call in parentheses, `(s:gsub(…))`, keeps just the string.
 * **`query[[ … ]]`** is SilverBullet's own addition: a query over the index or over a list, with `from`, `where`, `order by`, `limit` and `group by`. `[[ … ]]` is a Lua long string, which can span lines.
+
+# When the build stops
+The build stops with an error that says what to fix, instead of publishing something broken:
+
+* a `date` that doesn't start with `YYYY-MM-DD`,
+* two names that make the same file,
+* a diagram Pele can't draw,
+* a `#tag` that only `feed: false` pages carry, because the Tags page has no section for it.
+
+A bad date is found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
 
 # Rules for pages
 * **Publish date**: every page has a `date` (`YYYY-MM-DD`) and is published once that date has come. A page with no `date`, or one in the future, is a draft and is left out of the site. A future date works as a scheduled page: it goes live with the first build on or after that date.
@@ -58,7 +69,7 @@ Write a diagram as a fenced ` ```mermaid ` block:
 
 In the editor, the [[Library/silverbulletmd/Pele]] library draws it. `Site: Build` asks the same Pele to draw it once, phone-narrow, into a picture file in `_site/diagrams/`, with the look of [[Library/JasonLocklin/Site Generator/Diagrams]] inside the file, so it looks the same in feed readers. From 48rem (768 px) wide it sits on the right of the text, or on the left with a line `%% float: left` (a Mermaid comment). On a narrower screen it goes across the page. `accTitle:` gives the picture its alt text; without one it is "Diagram". The site gets no script.
 
-This needs Pele, with its bundle downloaded for offline use (**Pele: Download bundle for offline use**). Without Pele, or for a diagram Pele can't read, the block stays as code, and the build shows why in a notification.
+This needs Pele, with its bundle downloaded for offline use (**Pele: Download bundle for offline use**). Without Pele, or for a diagram Pele can't read, the build stops and shows why.
 
 # Settings and templates
 Change settings in a `space-lua` block on [[Library/Config]], not here, so updating this library never overwrites them:
@@ -130,14 +141,6 @@ ssg = ssg or {}
 -- the pages next to this one.
 local templateFolder = "Library/JasonLocklin/Site Generator/"
 
---- Reports a problem the build can't fix by itself: in the output of
---- `sb lua`, and as a notification in the editor. The build carries on.
---- @param message string
-local function warn(message)
-  print(message)
-  editor.flashNotification(message, "error")
-end
-
 --- Writes a text file into _site/. writeFile takes bytes, hence utf8Encode.
 --- @param path string
 --- @param text string
@@ -200,7 +203,6 @@ end
 function ssg.tags()
   return query[[
     from t = index.tag("tag")
-    where t.page:sub(1, 8) ~= "Library/"
     group by t.name
     having #ssg.pagesOf(group) > 0
     order by key
@@ -253,14 +255,15 @@ end
 --- A slug: "First frost!" becomes "first-frost". Spaces and ASCII
 --- punctuation become "-", letters stay ("Gęś" becomes "gęś"). The same
 --- function makes file names and header ids, so links and the headers they
---- point at always agree.
+--- point at always agree. Templates use it to link to a heading, e.g. a tag
+--- on the Tags page.
 --- @param s string
 --- @return string
-local function slug(s)
-  s = s:lower():gsub("<[^>]*>", "")         -- headers may contain HTML tags
+function ssg.slug(s)
+  -- Text from HTML can have tags, and "&amp;" for "&": punctuation, like the "&".
+  s = s:lower():gsub("<[^>]*>", ""):gsub("&%a+;", "-")
   return (s:gsub("[%s%p]+", "-"):gsub("^%-+", ""):gsub("%-+$", ""))
 end
-ssg.slug = slug  -- public too: templates use it to link to a heading, e.g. a tag on the Tags page
 
 --- A link with an icon before its name, on one line: the icon is the picture
 --- images/icons/<name as a slug>.svg ("Google Scholar" -> google-scholar.svg).
@@ -270,7 +273,7 @@ ssg.slug = slug  -- public too: templates use it to link to a heading, e.g. a ta
 --- @param url string
 --- @return string HTML
 function ssg.iconLink(name, url)
-  return '<a href="' .. ssg.escape(url) .. '"><img src=".fs/images/icons/' .. slug(name)
+  return '<a href="' .. ssg.escape(url) .. '"><img src=".fs/images/icons/' .. ssg.slug(name)
     .. '.svg" alt="">' .. ssg.escape(name) .. '</a>'
 end
 
@@ -285,7 +288,7 @@ local function outPath(path)
   local base, ext = path:match("^(.-)(%.%w+)$")
   if not base or space.pageExists(path) then base, ext = path, ".html" end
   local parts = {}
-  for part in base:gmatch("[^/]+") do table.insert(parts, slug(part)) end
+  for part in base:gmatch("[^/]+") do table.insert(parts, ssg.slug(part)) end
   return table.concat(parts, "/") .. ext
 end
 
@@ -341,22 +344,27 @@ end
 --- [[Posts/Hello#Intro]] becomes href="/Posts/Hello%23Intro", #garden becomes
 --- href="/tag%3Agarden", and a picture becomes src=".fs/Posts/pic.png". Each
 --- one gets `root` in front: "../" style for pages, the full baseUrl for the
---- feed. External links (https://…, or //host/… without the https:) stay.
+--- feed. A link to a header on the same page names the page too, because a
+--- feed reader shows it somewhere else. External links (https://…, or //host/… without the https:) stay.
 --- @param html string
 --- @param root string
+--- @param pageName string the page the HTML comes from
 --- @return string
-local function rewriteLinks(html, root)
+local function rewriteLinks(html, root, pageName)
   html = html:gsub('="%.fs/', '="/')          -- pictures: same root paths
   return (html:gsub('(%a+)="/([^"]*)"', function(attr, target)
     if target:sub(1, 1) == "/" then return nil end   -- //host/…: nil keeps it
     -- Split "Page#Header" into the page and the header.
     local path, anchor = encoding.urlDecode(target):match("^([^#]*)#?(.*)$")
-    local hash = anchor ~= "" and ("#" .. slug(anchor)) or ""
+    local hash = anchor ~= "" and ("#" .. ssg.slug(anchor)) or ""
     local tag = path:match("^tag:(.+)")
     if tag then                               -- hashtag: its section on Tags
-      path, hash = "Tags", "#" .. slug(tag)
+      if #ssg.pagesOf(query[[from t = index.tag("tag") where t.name == tag]]) == 0 then
+        error("#" .. tag .. " on " .. pageName .. " has no section on Tags: only pages with feed: false carry it")
+      end
+      path, hash = "Tags", "#" .. ssg.slug(tag)
     elseif path == "" then                    -- header on the same page
-      return attr .. '="' .. hash .. '"'
+      path = pageName
     end
     return attr .. '="' .. root .. outPath(path) .. hash .. '"'
   end))
@@ -370,8 +378,8 @@ end
 local function addHeaderIds(html)
   local used = {}
   return (html:gsub("<h(%d)>(.-)</h%1>", function(level, inner)
-    local id, n = slug(inner), 1
-    while used[id] do n = n + 1; id = slug(inner) .. "-" .. n end
+    local id, n = ssg.slug(inner), 1
+    while used[id] do n = n + 1; id = ssg.slug(inner) .. "-" .. n end
     used[id] = true
     return "<h" .. level .. ' id="' .. id .. '">' .. inner .. "</h" .. level .. ">"
   end))
@@ -380,7 +388,8 @@ end
 --- Marks code blocks the same way in every language, for Style's `pre .b`
 --- and `pre .c`: brackets, and a comment: from "# " (so a CSS #fff isn't
 --- one) or "//", at a line's start or after a space, to the line's end. With
---- no rules per language, a " # " inside a string reads as a comment too.
+--- no rules per language, a " # " inside a string reads as a comment too, and
+--- so does Python's 7 // 2.
 --- A <pre> written as HTML, with tags of its own, stays as it is.
 --- @param html string
 --- @return string
@@ -406,7 +415,7 @@ end
 --- The file is named by the diagram's text, so an unchanged diagram keeps its name.
 --- toHtml calls it during a build. Called from a page, it writes into _site/ too.
 --- @param source string Mermaid text
---- @return string? Markdown, or nil when Pele can't draw it (or isn't installed)
+--- @return string Markdown
 function ssg.diagram(source)
   local ok, drawn = pcall(function()
     -- 340 px fits a 360 px phone; Pele turns wide flowcharts vertical. It sizes
@@ -415,8 +424,7 @@ function ssg.diagram(source)
     return pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 })
   end)
   if not ok then
-    warn("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
-    return nil
+    error("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
   end
   local svg = drawn.svg:gsub("^<svg[^>]*>", function(tag)
     return tag .. "<style><![CDATA[" .. codeBlock(templateFolder .. "Diagrams") .. "]]></style>"
@@ -438,15 +446,13 @@ end
 --- @return string HTML
 local function toHtml(md, pageName, root)
   local expanded = markdown.expandMarkdown(md, { pageName = pageName })
-  -- Each ```mermaid block becomes a picture; when ssg.diagram returns nil,
-  -- so does the gsub function, which leaves the block as it is. The "\n" in
-  -- front matches only fences at the start of a line: an indented example stays text.
+  -- Each ```mermaid block becomes a picture. The "\n" in front matches only
+  -- fences at the start of a line: an indented example stays text.
   expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", function(source)
-    local drawn = ssg.diagram(source)
-    return drawn and "\n" .. drawn
+    return "\n" .. ssg.diagram(source)
   end):sub(2)
   local html = markdown.markdownToHtml(expanded)
-  return markCode(addHeaderIds(rewriteLinks(html, root or rootOf(pageName))))
+  return markCode(addHeaderIds(rewriteLinks(html, root or rootOf(pageName), pageName)))
 end
 
 ---------------------------------------------------------------------------
@@ -481,23 +487,30 @@ local function feed(site)
   return render("Feed", { items = table.concat(items, "\n") })
 end
 
---- Builds the whole site into _site/, from scratch every time.
+--- Builds the whole site into _site/, from scratch every time. It stops with
+--- an error at a problem only you can fix.
 function ssg.build()
   local site = config.get("ssg")
   -- Two names can make one file ("Hello World", "hello world"): the second
-  -- would overwrite the first, so say so. Each output path -> its source.
+  -- would overwrite the first, so stop. Each output path -> its source.
   local made = {}
   local function claim(name)
     local path = outPath(name)
-    if made[path] then warn(made[path] .. " and " .. name .. " both become " .. path .. "; rename one") end
+    if made[path] then error(made[path] .. " and " .. name .. " both become " .. path .. "; rename one") end
     made[path] = name
     return path
   end
-  -- 1. Delete the last build, so renamed pages and new drafts leave nothing behind.
+  -- 1. Check the dates, while the last build is still there.
+  for _, p in ipairs(query[[from p = index.contentPages() where p.date]]) do
+    if not tostring(p.date):match("^%d%d%d%d%-%d%d%-%d%d") then
+      error("The date of " .. p.name .. " must be YYYY-MM-DD, not " .. tostring(p.date))
+    end
+  end
+  -- 2. Delete the last build, so renamed pages and new drafts leave nothing behind.
   for _, f in ipairs(space.listFiles()) do
     if f.name:match("^_site/") then space.deleteFile(f.name) end
   end
-  -- 2. Every published page, wrapped in the Page layout.
+  -- 3. Every published page, wrapped in the Page layout.
   for _, p in ipairs(query[[from p = index.contentPages() where isPublished(p)]]) do
     local links = backlinks(p.name)
     writeText(claim(p.name), render("Page", {
@@ -509,7 +522,7 @@ function ssg.build()
       root = rootOf(p.name),          -- "../" prefix back to the site root
     }))
   end
-  -- 3. Every other file (pictures, PDFs, …), copied as bytes, except Library
+  -- 4. Every other file (pictures, PDFs, …), copied as bytes, except Library
   --    files and top-level names starting with "." or "_" (such as _site).
   for _, f in ipairs(space.listFiles()) do
     if not f.name:match("%.md$") and not f.name:match("^Library/")
@@ -517,7 +530,7 @@ function ssg.build()
       space.writeFile("_site/" .. claim(f.name), space.readFile(f.name))
     end
   end
-  -- 4. The stylesheet (Style, then Diagrams) and the feed.
+  -- 5. The stylesheet (Style, then Diagrams) and the feed.
   writeText("style.css", codeBlock(templateFolder .. "Style") .. "\n" .. codeBlock(templateFolder .. "Diagrams"))
   writeText("feed.xml", feed(site))
 end

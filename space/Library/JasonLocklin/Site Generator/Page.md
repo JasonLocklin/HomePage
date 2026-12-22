@@ -32,7 +32,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
   <header>
     <a class="site" href="${root}index.html">${ssg.escape(site.title)}</a>
     <nav aria-label="Site">
-      ${table.concat(query[[from name = site.menu select '<a href="' .. root .. ssg.slug(name) .. '.html">' .. name .. '</a>']], " ")}
+      ${table.concat(query[[from name = site.menu select '<a href="' .. root .. ssg.slug(name) .. '.html">' .. ssg.escape(name) .. '</a>']], " ")}
       <a class="feed" href="${root}feed.xml" aria-label="RSS feed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm-1-6v2a6.5 6.5 0 0 1 6.5 6.5h2A8.5 8.5 0 0 0 1 7.5Zm0-5v2A11.5 11.5 0 0 1 12.5 16h2A13.5 13.5 0 0 0 1 2.5Z"/></svg></a>
     </nav>
   </header>
@@ -42,13 +42,13 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
       .. table.concat(query[[from t = page.tags or {} select ' · <a href="' .. root .. 'tags.html#' .. ssg.slug(t) .. '">#' .. ssg.escape(t) .. '</a>']])
       .. '</p>') or ""}
     ${content}
-    ${(page.mastodon or page.bluesky) and '<aside class="discuss"><h2>Discuss this page</h2><ul>' or ""}
-    ${page.mastodon and ('<li><a href="' .. ssg.escape(page.mastodon) .. '">On Mastodon</a></li>') or ""}
-    ${page.bluesky and ('<li><a href="' .. ssg.escape(page.bluesky) .. '">On Bluesky</a></li>') or ""}
-    ${(page.mastodon or page.bluesky) and '</ul></aside>' or ""}
+    ${(page.mastodon or page.bluesky) and ('<aside class="discuss"><h2>Discuss this page</h2><ul>'
+      .. (page.mastodon and '<li><a href="' .. ssg.escape(page.mastodon) .. '">On Mastodon</a></li>' or "")
+      .. (page.bluesky and '<li><a href="' .. ssg.escape(page.bluesky) .. '">On Bluesky</a></li>' or "")
+      .. '</ul></aside>') or ""}
     ${backlinks and ('<aside class="backlinks"><h2>Linked from</h2>' .. backlinks .. '</aside>') or ""}
   </main>
-  <footer>© ${os.date("%Y")} ${site.author} · <a rel="license" href="${site.license.url}">${site.license.name}</a></footer>
+  <footer>© ${os.date("%Y")} ${ssg.escape(site.author)} · <a rel="license" href="${ssg.escape(site.license.url)}">${ssg.escape(site.license.name)}</a></footer>
 </body>
 </html>
 ```

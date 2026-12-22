@@ -80,8 +80,9 @@ aside.backlinks { margin-top: 3rem; }
 footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .9rem; }
 
 @media print {
-  body { color: #000; background: #fff; }
+  :root { --fg: #000; --muted: #444; --accent: #000; --bg: #fff; --panel: transparent; --glow-color: transparent; }
+  * { text-shadow: none !important; }
   nav, .skip { display: none; }
-  a, h1, code, blockquote { color: #000; text-shadow: none; }
+  header .site, pre .b, pre .c { color: #000; background: none; }   /* browsers leave backgrounds out, so no light text */
 }
 ```
