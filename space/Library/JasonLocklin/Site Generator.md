@@ -5,10 +5,12 @@ description: Builds a static website with an RSS feed from this space.
 ---
 **Site: Build** writes every page with a `date` (`YYYY-MM-DD`) of today or earlier to `_site/`.
 
+**Give the website a space of its own.** SilverBullet's journal pages have a `date`, so they are published. So is every file that isn't a page, except under `Library/` or a top-level name starting with `.` or `_`.
+
 * `title` and `description` in a page's frontmatter are optional.
 * `feed: false` keeps a page out of the feed, the backlinks, the tags and `ssg.recent()`.
 * Name the home page `index`. Hashtags link to a page named `Tags`, which you make.
-* ` ```mermaid ` blocks become pictures if [[Library/silverbulletmd/Pele]] is installed.
+* ` ```mermaid ` blocks become pictures. They need [[Library/silverbulletmd/Pele]].
 
 Settings go in a `space-lua` block on [[Library/Config]]:
 
@@ -198,7 +200,7 @@ end
 --- Draws a Mermaid diagram into a file and returns Markdown showing it.
 function ssg.diagram(source)
   local ok, drawn = pcall(function() return pele.load().render(source) end)
-  if not ok then error("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source) end
+  if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(drawn) .. "\n" .. source) end
   local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. ".svg"
   writeText(path, drawn.svg)
   local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
@@ -234,6 +236,7 @@ end
 function ssg.build()
   local site = config.get("ssg")
   local layout, style = template.new(codeBlock("html"), false), codeBlock("css")
+  if site.baseUrl:sub(-1) ~= "/" then error("The setting baseUrl must end with /") end
   for _, p in ipairs(query[[from p = index.contentPages() where p.date]]) do
     if not tostring(p.date):match("^%d%d%d%d%-%d%d%-%d%d") then
       error("The date of " .. p.name .. " must be YYYY-MM-DD, not " .. tostring(p.date))
@@ -271,8 +274,8 @@ function ssg.build()
       space.writeFile("_site/" .. claim(f.name), space.readFile(f.name))
     end
   end
-  writeText("style.css", style)
-  writeText("feed.xml", feed(site))
+  writeText(claim("style.css"), style)
+  writeText(claim("feed.xml"), feed(site))
 end
 
 command.define {

@@ -1,7 +1,7 @@
 ---
 description: What this site adds to the site generator.
 ---
-What this site adds to the [[Library/JasonLocklin/Site Generator]]: editor warnings for page fields, `ssg.page`, `ssg.link`, `ssg.iconLink`, marked code blocks, and diagrams with the look of [[Library/Site/Diagrams]].
+What this site adds to the [[Library/JasonLocklin/Site Generator]]: editor warnings for page fields, `ssg.link`, `ssg.iconLink`, marked code blocks, and diagrams with the look of [[Library/Site/Diagrams]].
 
 # Page fields
 SilverBullet checks each page against the schema of its built-in `page` tag, and shows problems in the editor. The fields are set one by one, because `tag.define` with a `schema` would replace the built-in ones (`tags`, `aliases`, …).
@@ -35,16 +35,6 @@ tag.define {
 
 ```space-lua
 -- priority: -1
---- The page object for a page name: name, date, tags and every frontmatter
---- field. Pages use it to read their own fields, e.g.
---- ${ssg.page(_CTX.currentPage.name).mastodon}, because during a build
---- _CTX.currentPage only carries the name.
---- @param name string a page name
---- @return table a page object
-function ssg.page(name)
-  return index.getObjectByRef(name, "page", name)
-end
-
 --- A wiki link to a page, showing its title. Useful inside `query[[…]]`,
 --- which can't contain "]]" itself, e.g. `select {Post = ssg.link(p)}`.
 --- @param p table a page object

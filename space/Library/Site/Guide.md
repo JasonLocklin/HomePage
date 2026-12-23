@@ -37,7 +37,6 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 * **Write dates as `YYYY-MM-DD`.** The editor warns about any other format, and the build stops at it. A time after the date (`2026-12-10T08:00`) is fine.
 * **"Today" is the date where the build runs.** A page dated today goes live with the first build of the day, in the time zone of the browser or server running the build.
 * **A draft's pictures are still copied**, and links to a draft become dead links until it's published.
-* **During a build, `_CTX.currentPage` only carries the page name.** To read a page's own fields from inside it, use `ssg.page(_CTX.currentPage.name)`.
 * **Two names can't make the same slug**, because they would publish to the same file and the build stops. Examples are `First frost` and `first-frost`, and names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
 * **A `#tag` needs a page without `feed: false`.** The Tags page lists only recent pages, so the build stops at a hashtag that no recent page carries.
 
@@ -79,9 +78,6 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 ## Names and links
 * **One slug function** makes file names, header ids and `#anchors`, so they agree. It keeps letters such as Polish `ż`: without them, `Zażółć` would become `za`.
 * **Links to missing pages stay dead links.** Turning them into text needs a check on every link. Workbench → Maintenance and `tools/check_site.py` both find them.
-
-## Lua
-* **`ssg.page` exists** because `_CTX.currentPage` only carries the name during a build.
 
 ## Diagrams and code blocks
 * **Diagrams are files, not inline SVG.** `markdownToHtml` escapes `&` again inside raw HTML, so inline SVG needs workarounds. Feed readers show the files too.
