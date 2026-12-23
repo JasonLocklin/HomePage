@@ -4,18 +4,23 @@ description: "Everyday arithmetic deserves a real calculator."
 smallweb_ignore: true
 tags:
 - R
-- unix
 - cli
 - computing
 - soapbox
 ---
-I've noticed a disturbing trend and it's painful to watch. Like, actually makes your teeth hurt, eyeballs swell, needles in the bottom of your feet painful. Well, maybe not quite, but here it is.
-Ask a random person a simple arithmetic question, the type of thing where a bill has to be split or adding up the cost of a trip or checking some kid's homework. The type of math that comes up
-in day to day life. What happens next? Watch them pull up Google (or worse, an AI/LLM chatbot interface of some sort), and type the calculation in the search bar. Yeah, that's it. Angry yet?
+I've noticed a disturbing trend and it's painful to watch. The kind that makes your teeth hurt and eyeballs sweat. Well, maybe not quite, but here it is:
+Ask a random person a simple arithmetic question, the type of thing where a bill has to be split or adding up the cost of a trip or checking a child’s homework - the type of math that comes up in day to day life. What happens next? Watch them pull up Google (or worse a chatbot interface), and type the calculation in the search bar. Yes, thats it, bear with me, I do have a point, and it is only marginally tangential to backseat-judging anyone’s choice of calculator.
 
-Besides the particular choice of calculator boiling a gallon of water's worth of energy on some server on the other side of the continent to send the answer to a device that would have made an Apollo
-engineer literally faint, to calculate something slower than a $5 calculator with a square centimeter of solar panel powering it could do, it's just downright wrong. Okay, maybe not wrong wrong, but
-feels so wrong. We all have these pinnacle of digital technology devices in front of us, why not use them?
+For problems like this to be tied to an inefficient solution, technologists have failed somewhere, and failed consistantly for so long as to normalize backwards patterns like this. 
+
+Besides the particular choice of calculator boiling a gallon of water's worth of energy on some server on the other side of the continent to send the answer to a handheld device so powerful it would have made an Apollo
+engineer faint, this typically means carying out a calculation slower than could be done with calculator powered by a square centimeter of solar panel. We all have these pinnacle of digital technology devices in front of us, why are they used so backward? The math involved in rendering the interface and all the Internet routing to bring the answer entirely overshaddows the question at hand, and yet this becomes the go-to default.
+
+This is about design. It should be both easier and faster to compute something on a powerful smartphone than a solar-powered calculator, and it shouldnt require any other computers to support it.
+
+This connects with Cory Doctorows
+
+## A little Alt-history: What if.
 
 What's more interesting, let's *really* connect with that tech. Sure, you can use the calculator application with whatever desktop your computer, or some javascript behemoth on your phone. But consider the
 humble CLI. Consider something that's been useful since the 70s. Early in that decade, interactive computing was all the rage. Myself, I can't imagine how exciting it was to go from painstakingly building

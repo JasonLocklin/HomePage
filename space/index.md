@@ -7,11 +7,14 @@ description: "Community centred education research, data science and equitable o
 
 > LET the Dataset CHANGE Your MINDSET.
 
-Research, Analytics, and Organizational Transformation. I apply technology, evidence, and data analytics to improve education outcomes: education research, organizational analytics, data science, and equitable system transformation.
+Research, Analytics, and Organizational Transformation. 
 
-[[About|About Page]] · [[Jason_Locklin_Resume.pdf|Résumé]] · ${ssg.iconLink("Email", "mailto:jason@locklin.science")}
+I apply technology, evidence, and data analytics to improve education outcomes: education research, organizational analytics, data science, and equitable system transformation.
+
+
 
 ${table.concat({
+  ssg.iconLink("Email", "mailto:jason@locklin.science"),
   ssg.iconLink("GitHub", "https://github.com/JasonLocklin/"),
   ssg.iconLink("LinkedIn", "https://www.linkedin.com/in/locklinjason/"),
   ssg.iconLink("Google Scholar", "https://scholar.google.ca/citations?user=ZarRn1wAAAAJ&hl=en"),
@@ -21,7 +24,8 @@ ${table.concat({
   ssg.iconLink("Bluesky", "https://bsky.app/profile/jason.locklin.science"),
 }, " · ")}
 
-## Recently planted
-${query[[from p = ssg.recent() limit 5 select {Date = p.published, Page = ssg.link(p)}]]}
+=======
+## Recent Writing
+${query[[from p = ssg.recent() limit 5 select {Date = p.date, Page = ssg.link(p)}]]}
 
-Every page is on [[Pages]], by topic on [[Tags]], and new ones in the [RSS feed](feed.xml).
+Every page is on [[Pages|All Pages]], or listed by topic on [[Tags]], and new ones are available in the [RSS feed](feed.xml).
