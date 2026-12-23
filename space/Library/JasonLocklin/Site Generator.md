@@ -1,7 +1,7 @@
 ---
 name: Library/JasonLocklin/Site Generator
 tags: meta/library
-description: Builds a static website with an RSS feed from this space.
+description: A minimal static site generator in Space Lua.
 ---
 **Site: Build** writes every page with a `published` field in its frontmatter to `_site/`:
 
@@ -9,10 +9,9 @@ description: Builds a static website with an RSS feed from this space.
 * `published: true` publishes the page without a date, and keeps it out of those lists. Use it for the home page and the like.
 * A page without `published` is a draft.
 
-**Every file that isn't a page is published too**, except under `Library/` or a top-level name starting with `.` or `_`. So give the website a space of its own.
+Nothing else in the space is published, except the pictures and files that published pages link to. A space of its own for the website is recommended, but not required.
 
-`title` and `description` are optional.
-
+* `title` and `description` are optional.
 * The home page is `index`. Hashtags link to a page named `Tags`, which you make.
 * ` ```mermaid ` blocks become pictures. They need [[Library/silverbulletmd/Pele]].
 
@@ -79,6 +78,7 @@ config.define("ssg", {
     title = { type = "string", default = "My site" },
     description = { type = "string", default = "" },
     baseUrl = { type = "string", default = "https://example.org/" },  -- with the trailing /
+    files = { type = "array", items = { type = "string" } },  -- more to publish, such as robots.txt
     feedSize = { type = "number", default = 20 },
     templates = { type = "string", default = "Library/JasonLocklin/Site Generator" },
   },
@@ -169,13 +169,15 @@ local function codeBlock(language)
     or error("No " .. language .. " block on " .. page)
 end
 
+local linked   -- the paths that the pages of this build link to
+
 --- Points local links at the built files. SilverBullet writes them as
 --- "/Page%23Header", "/tag%3Aname" and ".fs/picture.png".
 local function rewriteLinks(html, root, pageName)
   html = html:gsub('="%.fs/', '="/')
   return (html:gsub('(%a+)="/([^"]*)"', function(attr, target)
     if target:sub(1, 1) == "/" then return nil end   -- //host/… stays
-    local path, anchor = encoding.urlDecode(target):match("^([^#]*)#?(.*)$")
+    local path, anchor = encoding.urlDecode((target:gsub("&amp;", "&"))):match("^([^#]*)#?(.*)$")
     local hash = anchor ~= "" and "#" .. ssg.slug(anchor) or ""
     local tag = path:match("^tag:(.+)")
     if tag then
@@ -186,6 +188,7 @@ local function rewriteLinks(html, root, pageName)
     elseif path == "" then
       path = pageName
     end
+    linked[path] = true
     return attr .. '="' .. root .. outPath(path) .. hash .. '"'
   end))
 end
@@ -263,6 +266,8 @@ function ssg.build()
     return path
   end
 
+  linked = {}
+  for _, name in ipairs(site.files or {}) do linked[name] = true end
   for _, f in ipairs(space.listFiles()) do
     if f.name:match("^_site/") then space.deleteFile(f.name) end
   end
@@ -281,9 +286,8 @@ function ssg.build()
       backlinks = #backlinks > 0 and ssg.toHtml(ssg.links(backlinks), p.name, root) or nil,
     }))
   end
-  -- Pictures and other files, except Library/ and top-level names starting with "." or "_"
   for _, f in ipairs(space.listFiles()) do
-    if not f.name:match("%.md$") and not f.name:match("^Library/") and not f.name:match("^[%._]") then
+    if linked[f.name] then
       space.writeFile("_site/" .. claim(f.name), space.readFile(f.name))
     end
   end

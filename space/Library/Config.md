@@ -7,6 +7,7 @@ Settings for [[Library/JasonLocklin/Site Generator]]. Anything left out keeps it
 config.set("ssg", {
   title = "Locklin.Science",
   templates = "Library/Site/Templates",
+  files = { "feed.css" },   -- published too, though no page links to it
   -- The owner of the content, in every page's footer and in the feed
   author = "Jason Locklin, PhD",
   description = "Research, data, and education.",

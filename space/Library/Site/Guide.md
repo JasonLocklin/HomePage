@@ -37,7 +37,7 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 ## Pages and dates
 * **Write dates as `YYYY-MM-DD`.** The editor warns about any other format, and the build stops at it. A time after the date (`2026-12-10T08:00`) is fine.
 * **"Today" is the date where the build runs.** A page dated today goes live with the first build of the day, in the time zone of the browser or server running the build.
-* **A draft's pictures are still copied**, and links to a draft become dead links until it's published.
+* **Links to a draft** are dead links until it is published.
 * **Two names can't make the same slug**, because they would publish to the same file and the build stops. Examples are `First frost` and `first-frost`, and names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
 * **A `#tag` needs a page with a publish date.** The Tags page lists only those, so the build stops at any other hashtag.
 
@@ -45,7 +45,7 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 * **Write every local path from the space root.** `[[Garden/Composting]]` and `![A picture](Posts/frost.png)` work. Relative paths starting with `./` or `../` don't: the wiki link becomes a dead `#` link and the picture shows "Error loading image".
 * **Link to pages and files with wiki links.** `[[Garden/Composting|text]]` and `[[Docs/report.pdf]]` work, and they are what SilverBullet inserts by default. A Markdown link to something in the space, `[text](Garden/Composting)`, is copied as it is and breaks. Keep Markdown links for the web: `[text](https://…)`.
 * **Links to pages that don't exist yet become dead links** (a "not found" page). Workbench → Maintenance in SilverBullet lists them, and so does `tools/check_site.py` on the built site.
-* **Keep pictures and other files outside `Library/`**, and don't start a top-level file or folder name with `.` or `_`. Those are not copied to the site.
+* **A picture or file is on the site only if a published page links to it.** For any other file, such as `robots.txt`, add its name to `files` in [[Library/Config]].
 
 ## Lua in pages
 * **A misspelled name shows nothing.** `${totl}` is not an error in Lua: it is `nil`, an empty text. A misspelled function, `${totl()}`, does stop the build.
