@@ -34,7 +34,7 @@ config.set("ssg", {
 - `title` and `description` are optional.
 - ` ```mermaid ` blocks become pictures. They need the Pele library.
 
-The home page is `index`. It can list the newest pages:
+The home page is `index`, and the build needs it. It can list the newest pages:
 
 ```
 ${ssg.links(query[[from ssg.recent() limit 10]])}
@@ -303,6 +303,7 @@ function ssg.build()
 
   onSite, linked, madeFrom = { ["feed.xml"] = true }, {}, {}
   for _, p in ipairs(pages) do onSite[p.name] = true end
+  if not onSite["index"] then error("Publish a page named index: it is the home page") end
   for _, name in ipairs(site.files or {}) do
     if not space.fileExists(name) then error("The setting files names " .. name .. ", which doesn't exist") end
     linked[name] = true
