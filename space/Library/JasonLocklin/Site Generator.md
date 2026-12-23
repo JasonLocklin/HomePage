@@ -174,10 +174,6 @@ function ssg.links(pages)
   return table.concat(lines, "\n")
 end
 
-local function writeText(path, text)
-  space.writeFile("_site/" .. path, encoding.utf8Encode(text))
-end
-
 --- "Posts/First frost" -> "posts/first-frost.html". Files keep their extension.
 local function outPath(path)
   local base, ext = path:match("^(.-)(%.%w+)$")
@@ -192,8 +188,16 @@ local function codeBlock(language)
     or error("No " .. language .. " block on " .. page)
 end
 
--- This build's pages and diagrams, and the files that they link to
-local onSite, linked = {}, {}
+-- This build's pages and diagrams, the files that they link to, and what each output file was made from
+local onSite, linked, madeFrom = {}, {}, {}
+
+--- Writes `data` to the output file for `name`.
+local function publish(name, data)
+  local path = outPath(name)
+  if madeFrom[path] then error(madeFrom[path] .. " and " .. name .. " both become " .. path .. "; rename one") end
+  madeFrom[path] = name
+  space.writeFile("_site/" .. path, type(data) == "string" and encoding.utf8Encode(data) or data)
+end
 
 --- The page or file that a link means, if there is one. As in SilverBullet,
 --- "First frost" and "posts/First frost" find "Blog/Posts/First frost".
@@ -217,9 +221,7 @@ local function rewriteLinks(html, root, pageName)
     :gsub(' href="([^"/#:][^":]*)"', ' href="/%1"')                        -- Page
   return (html:gsub(' (%a+)="/([^"]*)"', function(attr, target)
     if target:sub(1, 1) == "/" then return nil end   -- //host/… stays
-    local link = encoding.urlDecode((target:gsub("&amp;", "&")))
-    local tag = link:match("^tag:(.+)")
-    if tag then link = "Tags#" .. tag end
+    local link = encoding.urlDecode((target:gsub("&amp;", "&"))):gsub("^tag:", "Tags#")
     link = link:gsub("@L?%d+C?%d*$", ""):gsub("%$.*$", "")   -- a position or an anchor: the page itself
     local name, header = link:match("^([^#]*)#?(.*)$")
     local path = name == "" and pageName or onSite[name] and name or resolve(name)
@@ -247,11 +249,13 @@ end
 
 --- Puts a diagram into a file and returns Markdown showing it.
 local function diagram(source)
-  local ok, svg = pcall(ssg.draw, source)
-  if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(svg) .. "\n" .. source) end
   local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. ".svg"
-  writeText(path, svg)
-  onSite[path] = true
+  if not onSite[path] then   -- the feed shows it again
+    local ok, svg = pcall(ssg.draw, source)
+    if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(svg) .. "\n" .. source) end
+    publish(path, svg)
+    onSite[path] = true
+  end
   local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
   return "\n![" .. alt .. "](" .. path .. ")"
 end
@@ -263,10 +267,9 @@ function ssg.toHtml(md, pageName, root)
   expanded = expanded:gsub("(!%[[^%]\n]*%]%(<?)%.[%./]*", "%1")   -- ../picture.png: SilverBullet can't render it
   local html = markdown.markdownToHtml(expanded, { shortWikiLinks = true })
   -- SilverBullet shows a failed ${…} or ![[transclusion]] as text: stop instead of publishing it
-  local failed = html:match("<strong>Lua error:</strong>[^<]*")
-    or html:match("%*%*Lua error:%*%*[^<]*")   -- in the text of a link
-    or html:match("<strong>Error:</strong> [%a ]*[Nn]ot found[^<]*")
-  if failed then error(pageName .. ": " .. failed:gsub("</?strong>", "")) end
+  local text = html:gsub("</?strong>", "**")   -- in the text of a link it is still **
+  local failed = text:match("%*%*Lua error:%*%*[^<]*") or text:match("%*%*Error:%*%* [%a ]*[Nn]ot found[^<]*")
+  if failed then error(pageName .. ": " .. failed:gsub("%*%*", "")) end
   return addHeaderIds(rewriteLinks(html, root, pageName))
 end
 
@@ -290,23 +293,15 @@ end
 function ssg.build()
   index.ensureFullIndex()
   local site = config.get("ssg")
-  local layout, style = template.new(codeBlock("html"), false), codeBlock("css")
+  local layout = template.new(codeBlock("html"), false)
   if site.baseUrl:sub(-1) ~= "/" then error("The setting baseUrl must end with /") end
   local pages = query[[from p = index.contentPages() where isPublished(p)]]
-  local made = {}   -- output path -> its source
-  local function claim(name)
-    local path = outPath(name)
-    if made[path] then error(made[path] .. " and " .. name .. " both become " .. path .. "; rename one") end
-    made[path] = name
-    return path
-  end
-
   local linksTo = {}   -- page name -> the links to it
   for _, g in ipairs(query[[from l = index.tag("link") where l.toPage and l.toPage ~= l.page group by l.toPage]]) do
     linksTo[g.key] = g.group
   end
 
-  onSite, linked = { ["feed.xml"] = true }, {}
+  onSite, linked, madeFrom = { ["feed.xml"] = true }, {}, {}
   for _, p in ipairs(pages) do onSite[p.name] = true end
   for _, name in ipairs(site.files or {}) do
     if not space.fileExists(name) then error("The setting files names " .. name .. ", which doesn't exist") end
@@ -318,7 +313,7 @@ function ssg.build()
   for _, p in ipairs(pages) do
     local root = p.name:gsub("[^/]*/", "../"):gsub("[^/]*$", "")   -- "Posts/Hello" -> "../"
     local backlinks = ssg.pagesOf(linksTo[p.name] or {})
-    writeText(claim(p.name), layout({
+    publish(p.name, layout({
       site = site,
       page = p,
       root = root,
@@ -328,11 +323,9 @@ function ssg.build()
       backlinks = #backlinks > 0 and ssg.toHtml(ssg.links(backlinks), p.name, root) or nil,
     }))
   end
-  for name in pairs(linked) do
-    space.writeFile("_site/" .. claim(name), space.readFile(name))
-  end
-  writeText(claim("style.css"), style)
-  writeText(claim("feed.xml"), feed(site))
+  for name in pairs(linked) do publish(name, space.readFile(name)) end
+  publish("style.css", codeBlock("css"))
+  publish("feed.xml", feed(site))
 end
 
 command.define {
