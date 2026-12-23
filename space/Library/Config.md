@@ -1,11 +1,12 @@
 Settings for this space. `space-lua` blocks here run at boot, before any other page.
 
 # Site generator
-Settings for [[Library/JasonLocklin/Site Generator]]. Anything left out keeps its default.
+Settings for [[Library/JasonLocklin/Site Generator]]. Anything left out keeps its default. How to write pages: [[Library/Site/Guide]].
 
 ```space-lua
 config.set("ssg", {
   title = "Locklin.Science",
+  templates = "Library/Site/Templates",
   -- The owner of the content, in every page's footer and in the feed
   author = "Jason Locklin, PhD",
   description = "Research, data, and education.",

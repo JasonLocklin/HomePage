@@ -1,7 +1,7 @@
 ---
 description: SilverBullet Classic Dark, recoloured like an amber CRT (warm dark grey, off-white text, one amber accent), in the diagrams' colours.
 ---
-Recolours the **SilverBullet Classic Dark** theme like an amber CRT: warm off-white text on warm dark grey, and amber for links, headings and the accent. The diagrams use the same colours ([[Library/JasonLocklin/Site Generator/Diagrams]]). Everything else stays Classic: its layout, and its monospace font, iA Writer Mono.
+Recolours the **SilverBullet Classic Dark** theme like an amber CRT: warm off-white text on warm dark grey, and amber for links, headings and the accent. The diagrams use the same colours ([[Library/Site/Diagrams]]). Everything else stays Classic: its layout, and its monospace font, iA Writer Mono.
 
 It needs the Classic themes: `Library: Install` with `github:silverbulletmd/silverbullet-libraries@main/Library/silverbulletmd/Themes/Classic.md`. Then pick **SilverBullet Classic Dark** in Configuration → Appearance → Theme, or with **Theme: Select** for this device only. The colours below apply only while that theme is active. Classic Dark mixes its other colours from these.
 

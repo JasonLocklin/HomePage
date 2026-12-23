@@ -1,7 +1,7 @@
 # jason.locklin.science
 
 My personal website. I write it in [SilverBullet](https://silverbullet.md), and a small Space Lua
-[site generator](https://github.com/JasonLocklin/silverbullet-ssg) turns the pages into a static site. The site has
+[site generator](https://github.com/JasonLocklin/silverbullet-site-generator) turns the pages into a static site. The site has
 no JavaScript, no web fonts and no requests to other sites.
 
 ## What is where
@@ -14,10 +14,12 @@ no JavaScript, no web fonts and no requests to other sites.
 | `space/Pages/` | The garden's pages |
 | `space/images/`, `space/Jason_Locklin_Resume.pdf` | Files that pages use |
 | `space/Library/Config.md` | Site settings: title, description, address |
-| `space/Library/JasonLocklin/Site Generator.md` | The generator. Read it from top to bottom |
-| `space/Library/JasonLocklin/Site Generator/Page.md` | The HTML layout of every page |
-| `space/Library/JasonLocklin/Site Generator/Style.md` | The CSS: light text on warm grey with an amber accent, like an old terminal |
-| `space/Library/JasonLocklin/Site Generator/New Page.md` | The template for a new page, with every frontmatter field |
+| `space/Library/JasonLocklin/Site Generator.md` | The generator, a shared library. Don't edit it here |
+| `space/Library/Site/Templates.md` | The HTML layout, the CSS (light text on warm grey with an amber accent, like an old terminal) and the outside of the feed |
+| `space/Library/Site/Extras.md`, `Diagrams.md` | What this site adds to the generator: icon links, marked code blocks, the look of diagrams |
+| `space/Library/Site/Guide.md` | How to write pages, and what the generator can't do |
+| `space/Library/Site/New Page.md` | The template for a new page, with every frontmatter field |
+| `space/Library/Site/Amber CRT.md` | The editor's colours |
 | `space/_site/` | The built site (not in git) |
 | `Caddyfile` | A preview server for the built site |
 | `tools/check_site.py` | Checks the built site for broken links and a broken feed |
@@ -52,7 +54,7 @@ mastodon: https://mastodon.social/@example/1234567890
 - **A link with an icon**, on any page: `${ssg.iconLink("GitHub", "https://github.com/JasonLocklin")}`. The icon is
   `space/images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with `fill="#ffb000"`.
 
-The generator's `Unsupported` page lists the other rules.
+`space/Library/Site/Guide.md` lists the other rules.
 
 ## Pictures with the CRT look
 
