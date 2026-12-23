@@ -1,7 +1,7 @@
 # jason.locklin.science
 
 My personal website. I write it in [SilverBullet](https://silverbullet.md), and a small Space Lua
-[site generator](https://github.com/JasonLocklin/silverbullet-site-generator) turns the pages into a static site. The site has
+[site generator](https://github.com/JasonLocklin/silverbullet-libraries) turns the pages into a static site. The site has
 no JavaScript, no web fonts and no requests to other sites.
 
 ## What is where

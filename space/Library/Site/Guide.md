@@ -16,7 +16,6 @@ The build stops with an error that says what to fix, instead of publishing somet
 * two names that make the same file,
 * a diagram Pele can't draw,
 * a `${…}` with a Lua error, or a `![[transclusion]]` of something that isn't there,
-* a `#tag` that no page with a publish date carries, because the Tags page has no section for it.
 
 A bad date is found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
 
@@ -37,21 +36,20 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 ## Pages and dates
 * **Write dates as `YYYY-MM-DD`.** The editor warns about any other format, and the build stops at it. A time after the date (`2026-12-10T08:00`) is fine.
 * **"Today" is the date where the build runs.** A page dated today goes live with the first build of the day, in the time zone of the browser or server running the build.
-* **Links to a draft** are dead links until it is published.
+* **A link to a draft, or to a page that doesn't exist, is plain text** on the site. It becomes a link with the first build after the page is published. Workbench → Maintenance lists links to missing pages.
 * **Two names can't make the same slug**, because they would publish to the same file and the build stops. Examples are `First frost` and `first-frost`, and names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
-* **A `#tag` needs a page with a publish date.** The Tags page lists only those, so the build stops at any other hashtag.
+* **A `#tag` that only undated pages carry** has no section on the Tags page. Its link opens the top of that page.
 
 ## Links and files
-* **Write every local path from the space root.** `[[Garden/Composting]]` and `![A picture](Posts/frost.png)` work. Relative paths starting with `./` or `../` don't: the wiki link becomes a dead `#` link and the picture shows "Error loading image".
-* **Link to pages and files with wiki links.** `[[Garden/Composting|text]]` and `[[Docs/report.pdf]]` work, and they are what SilverBullet inserts by default. A Markdown link to something in the space, `[text](Garden/Composting)`, is copied as it is and breaks. Keep Markdown links for the web: `[text](https://…)`.
-* **Links to pages that don't exist yet become dead links** (a "not found" page). Workbench → Maintenance in SilverBullet lists them, and so does `tools/check_site.py` on the built site.
+* **Links work as in SilverBullet:** `[[Good enough software]]` finds `Pages/Good enough software`, and `[text](<../About>)` is relative to the page. When two pages have the same name, write enough of the path to tell them apart.
 * **A picture or file is on the site only if a published page links to it.** For any other file, such as `robots.txt`, add its name to `files` in [[Library/Config]].
 
 ## Lua in pages
 * **A misspelled name shows nothing.** `${totl}` is not an error in Lua: it is `nil`, an empty text. A misspelled function, `${totl()}`, does stop the build.
 * **Queries see drafts too.** `index.contentPages()` and `index.tag(…)` include pages that are not published. `ssg.recent()` has only published pages with a date.
 * **Expressions run once, at build time.** A `${…}` query shows what was true when you ran `Site: Build`. Rebuild to refresh it.
-* **Nothing interactive survives.** Buttons, `widgets.*` (tables, boards, calendars) and anything else that needs a click becomes dead HTML or disappears. Tasks show as checkboxes that do nothing.
+* **Nothing interactive survives.** Buttons and input fields show but do nothing, and tasks show as checkboxes that do nothing. A list or table widget with a `source` (`widget.new`) leaves nothing at all: use a query with `select {…}`, which becomes an ordinary table.
+* **`editor.*` calls don't know the page.** During a build, `editor.getCurrentPage()` gives `index`. Use `_CTX.currentPage.name`.
 * **Indent template lines by four spaces.** Inside `template.new[==[ … ]==]` in a page, a line starting with `*`, `#` or `>` ends the expression early, so the page shows Lua source instead of a list. `template.new` removes the four spaces again. See [[index]] and [[Tags]].
 * **Don't nest `template.new` inside another template string.** It fails with a Lua error. Call a helper such as `ssg.links` from the outer template instead, as [[Tags]] does.
 * **Helpers used by pages live under `Library/`.** Since SilverBullet 3, `space-lua` blocks run only there.
@@ -80,7 +78,7 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 
 ## Names and links
 * **One slug function** makes file names, header ids and `#anchors`, so they agree. It keeps letters such as Polish `ż`: without them, `Zażółć` would become `za`.
-* **Links to missing pages stay dead links.** Turning them into text needs a check on every link. Workbench → Maintenance and `tools/check_site.py` both find them.
+* **A link that leads nowhere loses its address, not its text.** The site then has no dead links, and a draft's address stays private.
 
 ## Diagrams and code blocks
 * **Diagrams are files, not inline SVG.** `markdownToHtml` escapes `&` again inside raw HTML, so inline SVG needs workarounds. Feed readers show the files too.

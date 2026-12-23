@@ -41,7 +41,7 @@ Only pages with a publish date show their date and tags; each tag links to its s
   </header>
   <main id="main">
     <h1>${title}</h1>
-    ${page.published ~= true and ('<p class="date"><time>' .. page.published .. '</time>'
+    ${type(page.published) == "string" and ('<p class="date"><time>' .. page.published .. '</time>'
       .. table.concat(query[[from t = page.tags or {} select ' · <a href="' .. root .. 'tags.html#' .. ssg.slug(t) .. '">#' .. ssg.escape(t) .. '</a>']])
       .. '</p>') or ""}
     ${content}
@@ -82,7 +82,7 @@ body {
 main > br { display: none; }
 main > .p { display: flow-root; margin: 0 0 1.25rem; }  /* flow-root: stays a column beside a floated picture */
 
-a { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow); }
+a[href] { color: var(--accent); text-underline-offset: .2em; text-shadow: var(--glow); }
 a:hover { text-decoration-thickness: 2px; }
 /* The feed icon: inline SVG in the link's colour, with the same glow */
 a.feed { text-decoration: none; }

@@ -3,19 +3,18 @@ name: Library/JasonLocklin/Site Generator
 tags: meta/library
 description: A minimal static site generator in Space Lua.
 ---
-**Site: Build** writes every page with a `published` field in its frontmatter to `_site/`:
+A minimal static site generator, written in Space Lua, that produces a static website from a [SilverBullet](https://silverbullet.md) 3 space. It is meant for a personal website, a blog or a basic project website. This page is all of it: the documentation, the templates and the code.
 
-* `published: 2026-01-31` publishes the page from that day on. It is in the feed, the backlinks, the tags and `ssg.recent()`, newest first.
-* `published: true` publishes the page without a date, and keeps it out of those lists. Use it for the home page and the like.
-* A page without `published` is a draft.
+- **One short file** for the basic features: pages, pictures, links, tags, backlinks, an RSS feed and Mermaid diagrams.
+- **SilverBullet does the work:** it renders the pages and runs their Lua (`${…}`, queries, templates, transclusions) when you build, so the website matches what you see in SilverBullet as closely as static HTML can.
+- **Plain output:** HTML and a little CSS, without JavaScript, for any static web host.
+- **Customizable and extendable:** the layout is standard HTML and CSS on a page of your own, and you can add or replace functions with Space Lua of your own. Neither touches this page, so you can still update it.
+- **Graceful degradation:** most SilverBullet features that have no static form still leave readable text, and a link to a page that is not published becomes plain text. Interactive lists and tables (`widget.new` with a `source`) leave nothing: use a query, which becomes an ordinary table.
+- **Private by default:** only pages you mark as published, and the files they link to, are on the website. A space of its own is recommended, but not required.
 
-Nothing else in the space is published, except the pictures and files that published pages link to. A space of its own for the website is recommended, but not required.
-
-* `title` and `description` are optional.
-* The home page is `index`. Hashtags link to a page named `Tags`, which you make.
-* ` ```mermaid ` blocks become pictures. They need [[Library/silverbulletmd/Pele]].
-
-Settings go in a `space-lua` block on [[Library/Config]]:
+# Use
+1. Run `Library: Install` with `github:JasonLocklin/silverbullet-libraries/Site Generator.md`.
+2. Put your settings in a `space-lua` block on `Library/Config`:
 
 ```lua
 config.set("ssg", {
@@ -25,9 +24,33 @@ config.set("ssg", {
 })
 ```
 
-These three blocks are the HTML and CSS of every page, and the outside of the feed. To change them, copy all three to a page of your own and add it to the settings: `templates = "Library/My Site"`. In the HTML, `page` has all the frontmatter fields and `site` the settings.
+3. Give your pages a `published` field in their frontmatter, and run **Site: Build**.
+4. Copy `_site/` to any web server.
 
-To change what the build does, define `ssg.toHtml` or `ssg.draw` again in a `space-lua` block of your own that starts with `-- priority: -1`, so it runs after this one.
+# Pages
+- `published: 2026-01-31` publishes a page from that day on. It is in the feed, the backlinks, the tags and `ssg.recent()`, newest first.
+- `published: true` publishes a page without a date, and keeps it out of those lists. Use it for the home page and the like.
+- A page without `published`, or with `published: false`, is a draft. To publish a whole space, such as a manual, add `publishAll = true` to the settings: then only `published: false` and future dates are drafts.
+- `title` and `description` are optional.
+- ` ```mermaid ` blocks become pictures. They need the Pele library.
+
+The home page is `index`. It can list the newest pages:
+
+```
+${ssg.links(query[[from ssg.recent() limit 10]])}
+```
+
+Hashtags link to a page named `Tags`, which can list them all:
+
+```
+${template.each(ssg.tags(), template.new[==[
+    ## ${key}
+    ${ssg.links(ssg.pagesOf(group))}
+]==])}
+```
+
+# Templates
+These three blocks are the HTML and CSS of every page, and the outside of the feed. To change them, copy all three to a page of your own and add it to the settings: `templates = "Library/My Site"`. In the HTML, `page` has all the frontmatter fields and `site` the settings.
 
 ```html
 <!doctype html>
@@ -44,7 +67,7 @@ To change what the build does, define `ssg.toHtml` or `ssg.draw` again in a `spa
 <header><a href="${root}index.html">${ssg.escape(site.title)}</a></header>
 <main>
 <h1>${title}</h1>
-${page.published ~= true and "<p><time>" .. page.published .. "</time></p>" or ""}
+${type(page.published) == "string" and "<p><time>" .. page.published .. "</time></p>" or ""}
 ${content}
 ${backlinks and "<h2>Linked from</h2>" .. backlinks or ""}
 </main>
@@ -70,6 +93,9 @@ ${items}
 </rss>
 ```
 
+# Code
+To change what the build does, define `ssg.toHtml` or `ssg.draw` again in a `space-lua` block of your own that starts with `-- priority: -1`, so it runs after this one.
+
 ```space-lua
 -- boot: true
 config.define("ssg", {
@@ -79,7 +105,7 @@ config.define("ssg", {
     description = { type = "string", default = "" },
     baseUrl = { type = "string", default = "https://example.org/" },  -- with the trailing /
     files = { type = "array", items = { type = "string" } },  -- more to publish, such as robots.txt
-    feedSize = { type = "number", default = 20 },
+    publishAll = { type = "boolean", default = false },  -- pages without `published` too
     templates = { type = "string", default = "Library/JasonLocklin/Site Generator" },
   },
 })
@@ -105,14 +131,19 @@ function ssg.title(p)
 end
 
 local function isPublished(p)
-  return p.published == true or (p.published and p.published <= os.date("%Y-%m-%d"))
+  if p.published == nil then return config.get("ssg").publishAll end
+  if type(p.published) == "boolean" then return p.published end
+  if not tostring(p.published):match("^%d%d%d%d%-%d%d%-%d%d") then
+    error("published on " .. p.name .. " must be YYYY-MM-DD or true, not " .. tostring(p.published))
+  end
+  return p.published <= os.date("%Y-%m-%d")
 end
 
 --- The published pages with a date, newest first.
 function ssg.recent()
   return query[[
     from p = index.contentPages()
-    where isPublished(p) and p.published ~= true
+    where type(p.published) == "string" and isPublished(p)
     order by p.published desc
   ]]
 end
@@ -151,15 +182,7 @@ end
 local function outPath(path)
   local base, ext = path:match("^(.-)(%.%w+)$")
   if not base or space.pageExists(path) then base, ext = path, ".html" end   -- "Release 2.0" is a page
-  local parts = {}
-  for part in base:gmatch("[^/]+") do table.insert(parts, ssg.slug(part)) end
-  return table.concat(parts, "/") .. ext
-end
-
---- The way up to the site's root: "Posts/Hello" -> "../".
-local function rootOf(pageName)
-  local _, depth = pageName:gsub("/", "")
-  return string.rep("../", depth)
+  return base:gsub("[^/]+", ssg.slug) .. ext
 end
 
 --- The first `html`, `css` or `xml` block on the templates page.
@@ -169,27 +192,40 @@ local function codeBlock(language)
     or error("No " .. language .. " block on " .. page)
 end
 
-local linked   -- the paths that the pages of this build link to
+-- This build's pages and diagrams, and the files that they link to
+local onSite, linked = {}, {}
+
+--- The page or file that a link means, if there is one. As in SilverBullet,
+--- "First frost" and "posts/First frost" find "Blog/Posts/First frost".
+local function resolve(name)
+  for _, path in ipairs({ name .. ".md", name }) do
+    local found = space.lookupPaths({ path })[path]
+    if found.exact then return name end
+    for _, candidate in ipairs(found.candidates) do
+      if ("/" .. candidate):lower():endsWith("/" .. path:lower()) and not candidate:startsWith("_site/") then
+        return (candidate:gsub("%.md$", ""))
+      end
+    end
+  end
+end
 
 --- Points local links at the built files. SilverBullet writes them as
---- "/Page%23Header", "/tag%3Aname" and ".fs/picture.png".
+--- "/Page%23Header", "/tag%3Aname" and ".fs/picture.png". A link to something
+--- that isn't published loses its address, which leaves its text.
 local function rewriteLinks(html, root, pageName)
-  html = html:gsub('="%.fs/', '="/')
-  return (html:gsub('(%a+)="/([^"]*)"', function(attr, target)
+  html = html:gsub('="%.fs/', '="/'):gsub(' href="%.[%./]*', ' href="/')   -- pictures, and ../Page
+    :gsub(' href="([^"/#:][^":]*)"', ' href="/%1"')                        -- Page
+  return (html:gsub(' (%a+)="/([^"]*)"', function(attr, target)
     if target:sub(1, 1) == "/" then return nil end   -- //host/… stays
-    local path, anchor = encoding.urlDecode((target:gsub("&amp;", "&"))):match("^([^#]*)#?(.*)$")
-    local hash = anchor ~= "" and "#" .. ssg.slug(anchor) or ""
-    local tag = path:match("^tag:(.+)")
-    if tag then
-      if #ssg.pagesOf(query[[from t = index.tag("tag") where t.name == tag]]) == 0 then
-        error("#" .. tag .. " on " .. pageName .. " needs a page with a publish date, to be on Tags")
-      end
-      path, hash = "Tags", "#" .. ssg.slug(tag)
-    elseif path == "" then
-      path = pageName
-    end
-    linked[path] = true
-    return attr .. '="' .. root .. outPath(path) .. hash .. '"'
+    local link = encoding.urlDecode((target:gsub("&amp;", "&")))
+    local tag = link:match("^tag:(.+)")
+    if tag then link = "Tags#" .. tag end
+    link = link:gsub("@L?%d+C?%d*$", ""):gsub("%$.*$", "")   -- a position or an anchor: the page itself
+    local name, header = link:match("^([^#]*)#?(.*)$")
+    local path = name == "" and pageName or onSite[name] and name or resolve(name)
+    if not path or space.pageExists(path) and not onSite[path] then return "" end
+    if not onSite[path] then linked[path] = true end
+    return " " .. attr .. '="' .. root .. outPath(path) .. (header ~= "" and "#" .. ssg.slug(header) or "") .. '"'
   end))
 end
 
@@ -215,18 +251,20 @@ local function diagram(source)
   if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(svg) .. "\n" .. source) end
   local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. ".svg"
   writeText(path, svg)
+  onSite[path] = true
   local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
   return "\n![" .. alt .. "](" .. path .. ")"
 end
 
 --- Markdown to HTML, as page `pageName` shows it. Local links start with `root`.
 function ssg.toHtml(md, pageName, root)
-  local expanded = markdown.expandMarkdown(md, { pageName = pageName })
+  local expanded = markdown.expandMarkdown(md, { pageName = pageName, rewriteTasks = false })
   expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", diagram):sub(2)
-  local html = markdown.markdownToHtml(expanded)
+  expanded = expanded:gsub("(!%[[^%]\n]*%]%(<?)%.[%./]*", "%1")   -- ../picture.png: SilverBullet can't render it
+  local html = markdown.markdownToHtml(expanded, { shortWikiLinks = true })
   -- SilverBullet shows a failed ${…} or ![[transclusion]] as text: stop instead of publishing it
   local failed = html:match("<strong>Lua error:</strong>[^<]*")
-    or html:match("<strong>Error:</strong> Empty Lua[^<]*")
+    or html:match("%*%*Lua error:%*%*[^<]*")   -- in the text of a link
     or html:match("<strong>Error:</strong> [%a ]*[Nn]ot found[^<]*")
   if failed then error(pageName .. ": " .. failed:gsub("</?strong>", "")) end
   return addHeaderIds(rewriteLinks(html, root, pageName))
@@ -234,9 +272,9 @@ end
 
 local function feed(site)
   local items = {}
-  for _, p in ipairs(query[[from p = ssg.recent() limit site.feedSize]]) do
+  for _, p in ipairs(query[[from p = ssg.recent() limit 20]]) do
     local y, m, d = p.published:match("^(%d+)-(%d+)-(%d+)")
-    local noon = os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 12 })
+    local noon = os.time({ year = y, month = m, day = d, hour = 12 })
     local link = site.baseUrl .. outPath(p.name)
     table.insert(items, "<item><title>" .. ssg.escape(ssg.title(p)) .. "</title>"
       .. "<link>" .. link .. "</link><guid>" .. link .. "</guid>"
@@ -250,14 +288,11 @@ end
 
 --- Builds the site into _site/, from scratch. Stops with an error at a problem in a page.
 function ssg.build()
+  index.ensureFullIndex()
   local site = config.get("ssg")
   local layout, style = template.new(codeBlock("html"), false), codeBlock("css")
   if site.baseUrl:sub(-1) ~= "/" then error("The setting baseUrl must end with /") end
-  for _, p in ipairs(query[[from p = index.contentPages() where p.published]]) do
-    if p.published ~= true and not tostring(p.published):match("^%d%d%d%d%-%d%d%-%d%d") then
-      error("published on " .. p.name .. " must be YYYY-MM-DD or true, not " .. tostring(p.published))
-    end
-  end
+  local pages = query[[from p = index.contentPages() where isPublished(p)]]
   local made = {}   -- output path -> its source
   local function claim(name)
     local path = outPath(name)
@@ -266,16 +301,23 @@ function ssg.build()
     return path
   end
 
-  linked = {}
-  for _, name in ipairs(site.files or {}) do linked[name] = true end
+  local linksTo = {}   -- page name -> the links to it
+  for _, g in ipairs(query[[from l = index.tag("link") where l.toPage and l.toPage ~= l.page group by l.toPage]]) do
+    linksTo[g.key] = g.group
+  end
+
+  onSite, linked = { ["feed.xml"] = true }, {}
+  for _, p in ipairs(pages) do onSite[p.name] = true end
+  for _, name in ipairs(site.files or {}) do
+    if not space.fileExists(name) then error("The setting files names " .. name .. ", which doesn't exist") end
+    linked[name] = true
+  end
   for _, f in ipairs(space.listFiles()) do
     if f.name:match("^_site/") then space.deleteFile(f.name) end
   end
-  for _, p in ipairs(query[[from p = index.contentPages() where isPublished(p)]]) do
-    local root = rootOf(p.name)
-    local backlinks = ssg.pagesOf(query[[
-      from l = index.tag("link") where l.toPage == p.name and l.page ~= p.name
-    ]])
+  for _, p in ipairs(pages) do
+    local root = p.name:gsub("[^/]*/", "../"):gsub("[^/]*$", "")   -- "Posts/Hello" -> "../"
+    local backlinks = ssg.pagesOf(linksTo[p.name] or {})
     writeText(claim(p.name), layout({
       site = site,
       page = p,
@@ -286,10 +328,8 @@ function ssg.build()
       backlinks = #backlinks > 0 and ssg.toHtml(ssg.links(backlinks), p.name, root) or nil,
     }))
   end
-  for _, f in ipairs(space.listFiles()) do
-    if linked[f.name] then
-      space.writeFile("_site/" .. claim(f.name), space.readFile(f.name))
-    end
+  for name in pairs(linked) do
+    space.writeFile("_site/" .. claim(name), space.readFile(name))
   end
   writeText(claim("style.css"), style)
   writeText(claim("feed.xml"), feed(site))
@@ -303,3 +343,5 @@ command.define {
   end,
 }
 ```
+
+Tested with SilverBullet 3.0.1. MIT License, © 2026 Jason Locklin.
