@@ -1,7 +1,6 @@
 ---
 title: Tags
-date: 2024-01-01
-feed: false
+published: true
 description: "Every topic on the site, with its pages."
 ---
 Pages by topic, newest first.

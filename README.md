@@ -34,7 +34,7 @@ Run **Site: New Page** in SilverBullet (or `Page: From Template`, then `New Page
 ```yaml
 ---
 title: "Use a Real Calculator"
-date: 2026-06-05
+published: 2026-06-05
 description: "One or two sentences for search results and the feed."
 tags:
 - computing
@@ -43,9 +43,10 @@ mastodon: https://mastodon.social/@example/1234567890
 ---
 ```
 
-- **`date`** publishes the page on that day. A page with no date, or a future date, is a draft and is not on the site.
+- **`published`** publishes the page on that day. Change it when the page changes in a way that matters. A page without it, or
+  with a future date, is a draft and is not on the site.
 - **`description`** is necessary. SilverBullet warns when it is missing.
-- **`feed: false`** keeps a page off the feed and the page lists. Use it for pages such as About.
+- **`published: true`** publishes a page without a date, and keeps it off the feed and the page lists. Use it for pages such as About.
 - **`mastodon`, `bluesky`**: the address of a post about the page. The page then ends with "Discuss this page" links.
 - **`smallweb_ignore: true`** marks a post to leave out of a plain-text small-web copy of the site, if one comes back.
 - **Links** to pages and files are wiki links: `[[Pages/R language|R]]`, `[[Jason_Locklin_Resume.pdf|résumé]]`. Use

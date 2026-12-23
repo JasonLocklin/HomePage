@@ -11,8 +11,7 @@ SilverBullet checks each page against the schema of its built-in `page` tag, and
 local fields = {
   title = schema.string(),        -- shown instead of the page name
   description = schema.string(),  -- one or two sentences, for meta tags and the feed
-  date = schema.date(),           -- publish date; missing or in the future = draft
-  feed = schema.boolean(),        -- false keeps a page off the feed and recent lists
+  published = { anyOf = { schema.date(), schema.boolean() } },  -- publish date, or true: published, but not in lists
   mastodon = schema.string(),     -- a Mastodon post to discuss the page on
   bluesky = schema.string(),      -- a Bluesky post to discuss the page on
 }
@@ -31,7 +30,7 @@ tag.define {
 ```
 
 # Functions
-`-- priority: -1` makes this run after the generator, whose `ssg.toHtml` and `ssg.diagram` it replaces.
+`-- priority: -1` makes this run after the generator, whose `ssg.toHtml` and `ssg.draw` it replaces.
 
 ```space-lua
 -- priority: -1
@@ -86,30 +85,17 @@ function ssg.toHtml(md, pageName, root)
   return markCode(toHtml(md, pageName, root))
 end
 
---- Draws a Mermaid diagram with Pele into _site/diagrams/ as an SVG file,
---- with the Diagrams page's CSS inside it, and returns Markdown showing it.
---- The file is named by the diagram's text, so an unchanged diagram keeps its name.
---- Replaces the generator's own ssg.diagram, which has no look and no float.
+--- Draws a Mermaid diagram with Pele, with the CSS of Library/Site/Diagrams inside the picture.
 --- @param source string Mermaid text
---- @return string Markdown
-function ssg.diagram(source)
-  local ok, drawn = pcall(function()
-    -- 340 px fits a 360 px phone; Pele turns wide flowcharts vertical. It sizes
-    -- the boxes to the labels in this font, and the picture shows them in
-    -- --pele-font, a monospace too. The padding leaves room for the glow.
-    return pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 })
-  end)
-  if not ok then
-    error("Can't draw this diagram: " .. tostring(drawn) .. "\n" .. source)
-  end
+--- @return string SVG
+function ssg.draw(source)
+  -- 340 px fits a 360 px phone; Pele turns wide flowcharts vertical. It sizes
+  -- the boxes to the labels in this font, and the picture shows them in
+  -- --pele-font, a monospace too. The padding leaves room for the glow.
+  local svg = pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 }).svg
   local look = space.readPage("Library/Site/Diagrams"):match("```space%-style\n(.-)\n```")
-  local svg = drawn.svg:gsub("^<svg[^>]*>", function(tag)
+  return (svg:gsub("^<svg[^>]*>", function(tag)
     return tag .. "<style><![CDATA[" .. look .. "]]></style>"
-  end)
-  local side = source:match("%%%%%s*float:%s*left") and "-left" or ""  -- the CSS floats *-left.svg left
-  local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. side .. ".svg"
-  space.writeFile("_site/" .. path, encoding.utf8Encode(svg))
-  local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
-  return "![" .. alt .. "](" .. path .. ")"
+  end))
 end
 ```

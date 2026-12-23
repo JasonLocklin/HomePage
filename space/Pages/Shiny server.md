@@ -1,6 +1,6 @@
 ---
 title: "Notes on Deploying a Virtual Private Shiny Server"
-date: 2024-12-13
+published: 2024-12-13
 description: "Setting up a disposable virtual private server to develop and test Shiny dashboards and Surveydown surveys."
 tags:
 - R

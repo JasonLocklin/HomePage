@@ -1,6 +1,5 @@
 ---
-date: 2026-06-05
-feed: false
+published: true
 description: "The free and open-source software behind this site and my work."
 ---
 *The free and open-source software that powers this site and my work.*

@@ -1,6 +1,6 @@
 ---
 title: "R Lang"
-date: 2024-03-05
+published: 2024-03-05
 description: "Why I rely on R for statistical analysis and data visualization in education and health research."
 tags:
 - R

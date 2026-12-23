@@ -1,6 +1,6 @@
 ---
 title: "R Workshops"
-date: 2024-12-03
+published: 2024-12-03
 description: "Hands-on R workshops for education research teams, built around your own data and goals."
 smallweb_ignore: true
 tags:

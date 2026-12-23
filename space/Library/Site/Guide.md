@@ -2,8 +2,8 @@
 description: How to write pages for this site, what the generator can't do, and why it works this way.
 ---
 # Rules for pages
-* **Publish date**: every page has a `date` (`YYYY-MM-DD`) and is published once that date has come. A page with no `date`, or one in the future, is a draft and is left out of the site. There is no other way to keep a page private: keep private notes in another space. A future date works as a scheduled page: it goes live with the first build on or after that date.
-* **`feed: false`** keeps a published page off the recent lists: the feed, the home page's list, the Tags page and backlinks. Use it for index pages such as [[index]] and [[Tags]], and for other pages that aren't notes or posts, such as an About page.
+* **`published: 2026-01-31`** publishes a page once that date has come: the day it went on the website, or was last changed in a way that matters. A page without `published`, or with a future date, is a draft and is left out of the site. A future date works as a schedule: the page goes live with the first build on or after it. There is no other way to keep a page private: keep private notes in another space.
+* **`published: true`** publishes a page without a date. It stays out of the feed, the home page's list, the Tags page and backlinks. Use it for index pages such as [[index]] and [[Tags]], and for other pages that aren't notes or posts, such as an About page.
 * **Description**: every page needs a `description`, used for the page's meta description and in the feed. The editor warns when one is missing. The build doesn't stop: the page gets the site's description.
 * **`mastodon`, `bluesky`**: the address of a post about the page. The page then ends with links to discuss it there.
 * **Other fields** are welcome, such as a `shortTitle`. The templates don't use them, but Lua in your pages and templates can.
@@ -12,10 +12,10 @@ description: How to write pages for this site, what the generator can't do, and 
 # When the build stops
 The build stops with an error that says what to fix, instead of publishing something broken:
 
-* a `date` that doesn't start with `YYYY-MM-DD`,
+* a `published` that is neither `true` nor starts with `YYYY-MM-DD`,
 * two names that make the same file,
 * a diagram Pele can't draw,
-* a `#tag` that only `feed: false` pages carry, because the Tags page has no section for it.
+* a `#tag` that no page with a publish date carries, because the Tags page has no section for it.
 
 A bad date is found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
 
@@ -28,7 +28,7 @@ Write a diagram as a fenced ` ```mermaid ` block:
       Write --> Build --> Publish
     ```
 
-In the editor, the [[Library/silverbulletmd/Pele]] library draws it. `Site: Build` asks the same Pele to draw it once, phone-narrow, into a picture file in `_site/diagrams/`, with the look of [[Library/Site/Diagrams]] inside the file, so it looks the same in feed readers. From 48rem (768 px) wide it sits on the right of the text, or on the left with a line `%% float: left` (a Mermaid comment). On a narrower screen it goes across the page. `accTitle:` gives the picture its alt text; without one it is "Diagram". The site gets no script.
+In the editor, the [[Library/silverbulletmd/Pele]] library draws it. `Site: Build` asks the same Pele to draw it once, phone-narrow, into a picture file in `_site/diagrams/`, with the look of [[Library/Site/Diagrams]] inside the file, so it looks the same in feed readers. From 48rem (768 px) wide it sits on the right of the text. On a narrower screen it goes across the page. `accTitle:` gives the picture its alt text; without one it is "Diagram". The site gets no script.
 
 This needs Pele, with its bundle downloaded for offline use (**Pele: Download bundle for offline use**). Without Pele, or for a diagram Pele can't read, the build stops and shows why.
 
@@ -38,7 +38,7 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 * **"Today" is the date where the build runs.** A page dated today goes live with the first build of the day, in the time zone of the browser or server running the build.
 * **A draft's pictures are still copied**, and links to a draft become dead links until it's published.
 * **Two names can't make the same slug**, because they would publish to the same file and the build stops. Examples are `First frost` and `first-frost`, and names differing only in upper and lower case. Keep names distinct after lowercasing and turning spaces and punctuation into `-`.
-* **A `#tag` needs a page without `feed: false`.** The Tags page lists only recent pages, so the build stops at a hashtag that no recent page carries.
+* **A `#tag` needs a page with a publish date.** The Tags page lists only those, so the build stops at any other hashtag.
 
 ## Links and files
 * **Write every local path from the space root.** `[[Garden/Composting]]` and `![A picture](Posts/frost.png)` work. Relative paths starting with `./` or `../` don't: the wiki link becomes a dead `#` link and the picture shows "Error loading image".
@@ -71,8 +71,8 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 
 # Why it works this way
 ## Publishing
-* **Drafts by date.** `YYYY-MM-DD` text sorts like dates, so one comparison decides what is published. A future date works as a schedule.
-* **One recent list.** The home page, the Tags page, the feed and backlinks all start from `ssg.recent()`, so `feed: false` takes a page off all of them. Without it, index pages would list themselves and show up as backlinks everywhere.
+* **One field** decides whether a page is published, when, and whether it is in the lists. It can't be left empty to mean "no date": SilverBullet can't tell an empty field from a missing one, and a forgotten date would publish a draft.
+* **One recent list.** The home page, the Tags page, the feed and backlinks all start from `ssg.recent()`, so `published: true` takes a page off all of them. Otherwise, index pages would list themselves and show up as backlinks everywhere.
 * **An error, not a workaround.** For a bad date, two names for one file, a broken diagram or a tag without a section, the build stops and says what to fix. That is less code than handling each case, and you can't miss it.
 
 ## Names and links

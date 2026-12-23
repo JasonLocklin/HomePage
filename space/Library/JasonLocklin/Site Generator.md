@@ -3,13 +3,17 @@ name: Library/JasonLocklin/Site Generator
 tags: meta/library
 description: Builds a static website with an RSS feed from this space.
 ---
-**Site: Build** writes every page with a `date` (`YYYY-MM-DD`) of today or earlier to `_site/`.
+**Site: Build** writes every page with a `published` field in its frontmatter to `_site/`:
 
-**Give the website a space of its own.** SilverBullet's journal pages have a `date`, so they are published. So is every file that isn't a page, except under `Library/` or a top-level name starting with `.` or `_`.
+* `published: 2026-01-31` publishes the page from that day on. It is in the feed, the backlinks, the tags and `ssg.recent()`, newest first.
+* `published: true` publishes the page without a date, and keeps it out of those lists. Use it for the home page and the like.
+* A page without `published` is a draft.
 
-* `title` and `description` in a page's frontmatter are optional.
-* `feed: false` keeps a page out of the feed, the backlinks, the tags and `ssg.recent()`.
-* Name the home page `index`. Hashtags link to a page named `Tags`, which you make.
+**Every file that isn't a page is published too**, except under `Library/` or a top-level name starting with `.` or `_`. So give the website a space of its own.
+
+`title` and `description` are optional.
+
+* The home page is `index`. Hashtags link to a page named `Tags`, which you make.
 * ` ```mermaid ` blocks become pictures. They need [[Library/silverbulletmd/Pele]].
 
 Settings go in a `space-lua` block on [[Library/Config]]:
@@ -24,7 +28,7 @@ config.set("ssg", {
 
 These three blocks are the HTML and CSS of every page, and the outside of the feed. To change them, copy all three to a page of your own and add it to the settings: `templates = "Library/My Site"`. In the HTML, `page` has all the frontmatter fields and `site` the settings.
 
-To change what the build does, define `ssg.toHtml` or `ssg.diagram` again in a `space-lua` block of your own that starts with `-- priority: -1`, so it runs after this one.
+To change what the build does, define `ssg.toHtml` or `ssg.draw` again in a `space-lua` block of your own that starts with `-- priority: -1`, so it runs after this one.
 
 ```html
 <!doctype html>
@@ -41,7 +45,7 @@ To change what the build does, define `ssg.toHtml` or `ssg.diagram` again in a `
 <header><a href="${root}index.html">${ssg.escape(site.title)}</a></header>
 <main>
 <h1>${title}</h1>
-<p><time>${page.date}</time></p>
+${page.published ~= true and "<p><time>" .. page.published .. "</time></p>" or ""}
 ${content}
 ${backlinks and "<h2>Linked from</h2>" .. backlinks or ""}
 </main>
@@ -101,15 +105,15 @@ function ssg.title(p)
 end
 
 local function isPublished(p)
-  return p.date ~= nil and p.date <= os.date("%Y-%m-%d")
+  return p.published == true or (p.published and p.published <= os.date("%Y-%m-%d"))
 end
 
---- The published pages without `feed: false`, newest first.
+--- The published pages with a date, newest first.
 function ssg.recent()
   return query[[
     from p = index.contentPages()
-    where isPublished(p) and p.feed ~= false
-    order by p.date desc
+    where isPublished(p) and p.published ~= true
+    order by p.published desc
   ]]
 end
 
@@ -134,7 +138,7 @@ end
 function ssg.links(pages)
   local lines = {}
   for _, p in ipairs(pages) do
-    table.insert(lines, "* [[" .. p.name .. "|" .. ssg.title(p) .. "]] (" .. p.date .. ")")
+    table.insert(lines, "* [[" .. p.name .. "|" .. ssg.title(p) .. "]] (" .. p.published .. ")")
   end
   return table.concat(lines, "\n")
 end
@@ -176,7 +180,7 @@ local function rewriteLinks(html, root, pageName)
     local tag = path:match("^tag:(.+)")
     if tag then
       if #ssg.pagesOf(query[[from t = index.tag("tag") where t.name == tag]]) == 0 then
-        error("#" .. tag .. " on " .. pageName .. " is only on pages with feed: false")
+        error("#" .. tag .. " on " .. pageName .. " needs a page with a publish date, to be on Tags")
       end
       path, hash = "Tags", "#" .. ssg.slug(tag)
     elseif path == "" then
@@ -197,29 +201,32 @@ local function addHeaderIds(html)
   end))
 end
 
---- Draws a Mermaid diagram into a file and returns Markdown showing it.
-function ssg.diagram(source)
-  local ok, drawn = pcall(function() return pele.load().render(source) end)
-  if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(drawn) .. "\n" .. source) end
+--- Draws a Mermaid diagram as SVG.
+function ssg.draw(source)
+  return pele.load().render(source).svg
+end
+
+--- Puts a diagram into a file and returns Markdown showing it.
+local function diagram(source)
+  local ok, svg = pcall(ssg.draw, source)
+  if not ok then error("Can't draw this diagram (is Pele installed?): " .. tostring(svg) .. "\n" .. source) end
   local path = "diagrams/" .. crypto.sha256(source):sub(1, 12) .. ".svg"
-  writeText(path, drawn.svg)
+  writeText(path, svg)
   local alt = (source:match("accTitle:%s*([^\n]+)") or "Diagram"):gsub("[%[%]]", "")
-  return "![" .. alt .. "](" .. path .. ")"
+  return "\n![" .. alt .. "](" .. path .. ")"
 end
 
 --- Markdown to HTML, as page `pageName` shows it. Local links start with `root`.
 function ssg.toHtml(md, pageName, root)
   local expanded = markdown.expandMarkdown(md, { pageName = pageName })
-  expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", function(source)
-    return "\n" .. ssg.diagram(source)
-  end):sub(2)
+  expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", diagram):sub(2)
   return addHeaderIds(rewriteLinks(markdown.markdownToHtml(expanded), root, pageName))
 end
 
 local function feed(site)
   local items = {}
   for _, p in ipairs(query[[from p = ssg.recent() limit site.feedSize]]) do
-    local y, m, d = p.date:match("^(%d+)-(%d+)-(%d+)")
+    local y, m, d = p.published:match("^(%d+)-(%d+)-(%d+)")
     local noon = os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 12 })
     local link = site.baseUrl .. outPath(p.name)
     table.insert(items, "<item><title>" .. ssg.escape(ssg.title(p)) .. "</title>"
@@ -237,9 +244,9 @@ function ssg.build()
   local site = config.get("ssg")
   local layout, style = template.new(codeBlock("html"), false), codeBlock("css")
   if site.baseUrl:sub(-1) ~= "/" then error("The setting baseUrl must end with /") end
-  for _, p in ipairs(query[[from p = index.contentPages() where p.date]]) do
-    if not tostring(p.date):match("^%d%d%d%d%-%d%d%-%d%d") then
-      error("The date of " .. p.name .. " must be YYYY-MM-DD, not " .. tostring(p.date))
+  for _, p in ipairs(query[[from p = index.contentPages() where p.published]]) do
+    if p.published ~= true and not tostring(p.published):match("^%d%d%d%d%-%d%d%-%d%d") then
+      error("published on " .. p.name .. " must be YYYY-MM-DD or true, not " .. tostring(p.published))
     end
   end
   local made = {}   -- output path -> its source

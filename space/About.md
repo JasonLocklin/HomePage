@@ -1,7 +1,6 @@
 ---
 title: "About my work"
-date: 2019-02-28
-feed: false
+published: true
 description: "Current work of Jason Locklin and contact info."
 ---
 ![Charcoal drawing of a man looking at figures and data](images/profile2.webp)

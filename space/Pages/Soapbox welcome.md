@@ -1,6 +1,6 @@
 ---
 title: "The Soapbox"
-date: 2026-06-05
+published: 2026-06-05
 description: "Opinion pieces on computing, tools and technology."
 tags:
 - meta

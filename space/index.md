@@ -1,7 +1,6 @@
 ---
 title: "Jason Locklin"
-date: 2024-01-01
-feed: false
+published: true
 description: "Community centred education research, data science and equitable organizational transformation."
 ---
 ![Charcoal-style drawing of Jason Locklin in front of charts and graphs](images/profile1.webp)
@@ -23,6 +22,6 @@ ${table.concat({
 }, " · ")}
 
 ## Recently planted
-${query[[from p = ssg.recent() limit 5 select {Date = p.date, Page = ssg.link(p)}]]}
+${query[[from p = ssg.recent() limit 5 select {Date = p.published, Page = ssg.link(p)}]]}
 
 Every page is on [[Pages]], by topic on [[Tags]], and new ones in the [RSS feed](feed.xml).

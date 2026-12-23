@@ -11,11 +11,11 @@ The layout of every page. Each `${…}` is Lua:
 * `content`: the page's rendered HTML
 * `backlinks`: an HTML list of the recent pages linking here, or `nil` when there are none
 * `root`: the relative path back to the site root (`""` or `../` …), for links to `style.css` and other pages
-* `page`: the whole page object, with `page.name`, `page.date`, `page.tags` and every frontmatter field
+* `page`: the whole page object, with `page.name`, `page.published`, `page.tags` and every frontmatter field
 * `site`: the site settings from the `ssg` configuration (`site.title`, `site.baseUrl`, …), not escaped: text goes through `ssg.escape`
 * any global, such as `ssg`
 
-Only recent pages (without `feed: false`) show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The `rel="me"` link lets Mastodon verify that the site and the Mastodon profile belong to the same person. The menu and the licence come from the site settings on [[Library/Config]] (`site.menu`, `site.license`).
+Only pages with a publish date show their date and tags; each tag links to its section on the Tags page. A page with a `mastodon` or `bluesky` field (the address of a post about it) ends with links to discuss it there. The `rel="me"` link lets Mastodon verify that the site and the Mastodon profile belong to the same person. The menu and the licence come from the site settings on [[Library/Config]] (`site.menu`, `site.license`).
 
 ```html
 <!doctype html>
@@ -41,7 +41,7 @@ Only recent pages (without `feed: false`) show their date and tags; each tag lin
   </header>
   <main id="main">
     <h1>${title}</h1>
-    ${page.feed ~= false and ('<p class="date"><time>' .. page.date .. '</time>'
+    ${page.published ~= true and ('<p class="date"><time>' .. page.published .. '</time>'
       .. table.concat(query[[from t = page.tags or {} select ' · <a href="' .. root .. 'tags.html#' .. ssg.slug(t) .. '">#' .. ssg.escape(t) .. '</a>']])
       .. '</p>') or ""}
     ${content}
@@ -135,13 +135,12 @@ td:first-child { white-space: nowrap; }
 aside.backlinks { margin-top: 3rem; }
 footer { margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .9rem; }
 
-/* The website: a diagram's picture goes beside the text, on the right unless its text has `%% float: left`.
+/* The website: a diagram's picture goes beside the text.
    On a screen narrower than 48rem, it goes across the page. */
 main { display: flow-root; }   /* a diagram at the end of a page stays above the footer */
 img[src*="diagrams/"] { max-height: none; margin: 1.5rem auto; }   /* a tall diagram keeps its size */
 @media (min-width: 48rem) {   /* below this width, the text beside a diagram gets too few words a line */
   img[src*="diagrams/"] { float: right; margin: .25rem 0 1rem 1.75rem; }
-  img[src*="diagrams/"][src$="-left.svg"] { float: left; margin: .25rem 1.75rem 1rem 0; }
 }
 
 @media print {
