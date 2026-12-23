@@ -15,6 +15,7 @@ The build stops with an error that says what to fix, instead of publishing somet
 * a `published` that is neither `true` nor starts with `YYYY-MM-DD`,
 * two names that make the same file,
 * a diagram Pele can't draw,
+* a `${…}` with a Lua error, or a `![[transclusion]]` of something that isn't there,
 * a `#tag` that no page with a publish date carries, because the Tags page has no section for it.
 
 A bad date is found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
@@ -47,6 +48,8 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 * **Keep pictures and other files outside `Library/`**, and don't start a top-level file or folder name with `.` or `_`. Those are not copied to the site.
 
 ## Lua in pages
+* **A misspelled name shows nothing.** `${totl}` is not an error in Lua: it is `nil`, an empty text. A misspelled function, `${totl()}`, does stop the build.
+* **Queries see drafts too.** `index.contentPages()` and `index.tag(…)` include pages that are not published. `ssg.recent()` has only published pages with a date.
 * **Expressions run once, at build time.** A `${…}` query shows what was true when you ran `Site: Build`. Rebuild to refresh it.
 * **Nothing interactive survives.** Buttons, `widgets.*` (tables, boards, calendars) and anything else that needs a click becomes dead HTML or disappears. Tasks show as checkboxes that do nothing.
 * **Indent template lines by four spaces.** Inside `template.new[==[ … ]==]` in a page, a line starting with `*`, `#` or `>` ends the expression early, so the page shows Lua source instead of a list. `template.new` removes the four spaces again. See [[index]] and [[Tags]].

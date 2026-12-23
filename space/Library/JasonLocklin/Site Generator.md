@@ -220,7 +220,13 @@ end
 function ssg.toHtml(md, pageName, root)
   local expanded = markdown.expandMarkdown(md, { pageName = pageName })
   expanded = ("\n" .. expanded):gsub("\n```mermaid\n(.-)\n```", diagram):sub(2)
-  return addHeaderIds(rewriteLinks(markdown.markdownToHtml(expanded), root, pageName))
+  local html = markdown.markdownToHtml(expanded)
+  -- SilverBullet shows a failed ${…} or ![[transclusion]] as text: stop instead of publishing it
+  local failed = html:match("<strong>Lua error:</strong>[^<]*")
+    or html:match("<strong>Error:</strong> Empty Lua[^<]*")
+    or html:match("<strong>Error:</strong> [%a ]*[Nn]ot found[^<]*")
+  if failed then error(pageName .. ": " .. failed:gsub("</?strong>", "")) end
+  return addHeaderIds(rewriteLinks(html, root, pageName))
 end
 
 local function feed(site)
