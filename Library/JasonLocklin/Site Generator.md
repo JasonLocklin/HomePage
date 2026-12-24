@@ -28,7 +28,7 @@ config.set("ssg", {
 4. Copy `_site/` to any web server.
 
 # Pages
-- `published: 2026-01-31` publishes a page from that day on. It is in the feed, the backlinks, the tags and `ssg.recent()`, newest first.
+- `published: 2026-01-31` publishes a page from that day on; a time after the date changes nothing. The page is in the feed (the newest 20), the backlinks, the tags and `ssg.recent()`, newest first.
 - `published: true` publishes a page without a date, and keeps it out of those lists. Use it for the home page and the like.
 - A page without `published`, or with `published: false`, is a draft. To publish a whole space, such as a manual, add `publishAll = true` to the settings: then only `published: false` and future dates are drafts.
 - `title` and `description` are optional.
@@ -50,7 +50,7 @@ ${template.each(ssg.tags(), template.new[==[
 ```
 
 # Templates
-These three blocks are the HTML and CSS of every page, and the outside of the feed. To change them, copy all three to a page of your own and add it to the settings: `templates = "Library/My Site"`. In the HTML, `page` has all the frontmatter fields and `site` the settings.
+These three blocks are the HTML and CSS of every page, and the outside of the feed. To change them, copy all three to a page of your own and add it to the settings: `templates = "Library/My Site"`. Each `${…}` in them is Lua: `site` has the settings and, in the HTML, `page` all the frontmatter fields.
 
 ```html
 <!doctype html>
@@ -136,7 +136,7 @@ local function isPublished(p)
   if not tostring(p.published):match("^%d%d%d%d%-%d%d%-%d%d") then
     error("published on " .. p.name .. " must be YYYY-MM-DD or true, not " .. tostring(p.published))
   end
-  return p.published <= os.date("%Y-%m-%d")
+  return p.published:sub(1, 10) <= os.date("%Y-%m-%d")   -- without the time, if there is one
 end
 
 --- The published pages with a date, newest first.
@@ -213,21 +213,31 @@ local function resolve(name)
   end
 end
 
---- Points local links at the built files. SilverBullet writes them as
---- "/Page%23Header", "/tag%3Aname" and ".fs/picture.png". A link to something
---- that isn't published loses its address, which leaves its text.
+--- What a local address in SilverBullet's HTML means: the page or file, and the header in it.
+--- "/Posts/Hello%23Intro" -> "Posts/Hello", "Intro"
+local function parseAddress(address)
+  local link = encoding.urlDecode((address:gsub("&amp;", "&")))
+  link = link:gsub("^%.fs/", ""):gsub("^[%./]*/", "")      -- .fs/picture.png, /Page, ../Page
+  link = link:gsub("^tag:", "Tags#")                       -- a hashtag
+  link = link:gsub("@L?%d+C?%d*$", ""):gsub("%$.*$", "")   -- a position or an anchor: the page itself
+  return link:match("^([^#]*)#?(.*)$")
+end
+
+--- Points local links at the built files. A link to something that isn't published loses its address, which leaves its text.
 local function rewriteLinks(html, root, pageName)
-  html = html:gsub('="%.fs/', '="/'):gsub(' href="%.[%./]*', ' href="/')   -- pictures, and ../Page
-    :gsub(' href="([^"/#:][^":]*)"', ' href="/%1"')                        -- Page
-  return (html:gsub(' (%a+)="/([^"]*)"', function(attr, target)
-    if target:sub(1, 1) == "/" then return nil end   -- //host/… stays
-    local link = encoding.urlDecode((target:gsub("&amp;", "&"))):gsub("^tag:", "Tags#")
-    link = link:gsub("@L?%d+C?%d*$", ""):gsub("%$.*$", "")   -- a position or an anchor: the page itself
-    local name, header = link:match("^([^#]*)#?(.*)$")
-    local path = name == "" and pageName or onSite[name] and name or resolve(name)
-    if not path or space.pageExists(path) and not onSite[path] then return "" end
+  return (html:gsub(' (%a+)="([^"]*)"', function(attribute, address)
+    if attribute ~= "href" and attribute ~= "src" then return nil end   -- nil keeps it as it is
+    if address:find("^[%w+.-]+:") or address:find("^//") or address:find("^#") then return nil end
+
+    local name, header = parseAddress(address)
+    if name == "" then name = pageName end
+    local path = onSite[name] and name or resolve(name)
+    local isDraft = path and space.pageExists(path) and not onSite[path]
+    if not path or isDraft then return "" end
+
     if not onSite[path] then linked[path] = true end
-    return " " .. attr .. '="' .. root .. outPath(path) .. (header ~= "" and "#" .. ssg.slug(header) or "") .. '"'
+    if header ~= "" then header = "#" .. ssg.slug(header) end
+    return " " .. attribute .. '="' .. root .. outPath(path) .. header .. '"'
   end))
 end
 
@@ -281,7 +291,7 @@ local function feed(site)
     local link = site.baseUrl .. outPath(p.name)
     table.insert(items, "<item><title>" .. ssg.escape(ssg.title(p)) .. "</title>"
       .. "<link>" .. link .. "</link><guid>" .. link .. "</guid>"
-      .. "<pubDate>" .. os.date("!%a, %d %b %Y 12:00:00 GMT", noon) .. "</pubDate>"
+      .. "<pubDate>" .. os.date("%a, %d %b %Y 12:00:00 GMT", noon) .. "</pubDate>"
       .. "<description>" .. ssg.escape(p.description or "") .. "</description>"
       .. "<content:encoded>" .. ssg.escape(ssg.toHtml(space.readPage(p.name), p.name, site.baseUrl))
       .. "</content:encoded></item>")
@@ -301,7 +311,7 @@ function ssg.build()
     linksTo[g.key] = g.group
   end
 
-  onSite, linked, madeFrom = { ["feed.xml"] = true }, {}, {}
+  onSite, linked, madeFrom = { ["feed.xml"] = true }, {}, {}   -- pages can link to the feed
   for _, p in ipairs(pages) do onSite[p.name] = true end
   if not onSite["index"] then error("Publish a page named index: it is the home page") end
   for _, name in ipairs(site.files or {}) do
@@ -325,7 +335,7 @@ function ssg.build()
     }))
   end
   for name in pairs(linked) do publish(name, space.readFile(name)) end
-  publish("style.css", codeBlock("css"))
+  publish("style.css", template.new(codeBlock("css"), false)({ site = site }))
   publish("feed.xml", feed(site))
 end
 
