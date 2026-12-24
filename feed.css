@@ -1,15 +1,17 @@
 /* Shows feed.xml readably in browsers (no XSLT: browsers are removing it).
    It styles the raw RSS elements, so titles can't be links. Colours as in the site's Style page. */
+@font-face { font-family: Sono; src: url(fonts/sono-regular.woff2); }
+@font-face { font-family: Oxanium; src: url(fonts/oxanium-semibold.woff2); }
 * { display: none; }
 rss, channel, channel > title, channel > description, item, item > title, item > pubDate, item > description { display: block; }
 rss {
   max-width: 49rem; margin: 0 auto; padding: 2rem 1.25rem;
-  font: 1rem/1.6 ui-monospace, "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font: 1rem/1.6 Sono, monospace;
   color: #efe6d4; background: #221e17;
 }
-channel > title { font-size: 1.45rem; font-weight: bold; color: #ffb000; border-bottom: 3px dotted #ffb000; padding-bottom: .4rem; }
+channel > title { width: fit-content; padding: .25rem .7rem; font: 2.2rem/1.2 Oxanium, sans-serif; color: #221e17; background: #ffb000; }
 channel > description { color: #b2a388; margin: .5rem 0 1rem; }
 channel > description::after { content: " This is a web feed: to follow new posts, copy this page's address into your feed reader."; }
 item { padding: .75rem 0; border-bottom: 1px solid rgb(239 230 212 / .14); }
-item > title { color: #ffb000; font-weight: bold; }
+item > title { color: #ffb000; font: 1.2rem/1.4 Oxanium, sans-serif; }
 item > pubDate { color: #b2a388; font-size: .9rem; }

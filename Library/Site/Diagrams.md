@@ -16,13 +16,14 @@ svg.pele {
   --pele-surface: transparent;             /* wire frames: no fills */
   --pele-surface-alt: transparent;
   --pele-radius: 0;
-  --pele-font: ui-monospace, "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --pele-font: Oxanium, ui-monospace, Menlo, Consolas, monospace;   /* the headings' font; the editor shows the next one */
   --pele-series-1: rgb(255 176 0 / .3); --pele-series-2: rgb(255 176 0 / .18);
   --pele-series-3: rgb(255 176 0 / .08);  --pele-series-4: transparent;
   background: var(--pele-bg);
 }
 /* Phosphor glow: one faint, tight halo, so the lines and labels stay sharp */
 svg.pele > g { filter: drop-shadow(0 0 2px rgb(255 176 0 / .45)); }
+svg.pele text { font-weight: 300; }                       /* strokes as thin as the lines */
 svg.pele .pele-slice { stroke: #ffb000; }                 /* chart slices: outlined, faintly shaded */
 svg.pele .pele-slice-labels { fill: var(--pele-fg); }
 svg.pele .pele-legend rect { stroke: #ffb000; }
