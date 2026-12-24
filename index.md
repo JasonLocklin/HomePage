@@ -26,6 +26,6 @@ ${table.concat({
 
 ---
 ## Recent Writing
-${query[[from p = ssg.recent() limit 5 select {Date = p.date, Page = ssg.link(p)}]]}
+${query[[from p = ssg.recent() limit 5 select {Date = p.published, Page = ssg.link(p)}]]}
 
 Every page is on [[Pages|All Pages]], or listed by topic on [[Tags]], and new ones are available in the [RSS feed](feed.xml).
