@@ -16,6 +16,6 @@ description: "The free and open-source software behind this site and my work."
 
 ## System
 
-- **[OpenBSD](https://www.openbsd.org)** — server OS used on a VPS for it’s simple, secure defaults
+- **[OpenBSD](https://www.openbsd.org)** — server OS used on a VPS for its simple, secure defaults
 - **[FreeBSD](https://www.freebsd.org)** — flexible OS used for for a homelab server because of tools like **[Bastille](https://bastillebsd.org)** (FreeBSD jail manager), **[ZFS](https://openzfs.org)** (incredible filesystem and LVM), and Bhyve (FreeBSD Virtual machine manager).
 - Alpine Linux — sanely designed operating system for when the Linux kernel is required.

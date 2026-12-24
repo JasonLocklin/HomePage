@@ -24,7 +24,7 @@ ${table.concat({
   ssg.iconLink("Bluesky", "https://bsky.app/profile/jason.locklin.science"),
 }, " · ")}
 
-=======
+---
 ## Recent Writing
 ${query[[from p = ssg.recent() limit 5 select {Date = p.date, Page = ssg.link(p)}]]}
 

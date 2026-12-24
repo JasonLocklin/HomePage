@@ -9,8 +9,7 @@ tags:
 - self-hosting
 - benchtop
 ---
-## 
-> NOTE: This post is old relative to a fast moving package and very likely includes obsolete suggestions.
+>NOTE: This post is old relative to a fast moving package and very likely includes obsolete suggestions.
 
 ## Why Shiny and Surveydown?
 Shiny is a mature product for creating dynamic web applications (typically dashboards) with R. It's been around a while and developed professionally by Posit. Surveydown is a brand new project that uses Shiny as the engine for surveys. Keep that in mind. It's very new and being actively developed.
