@@ -42,16 +42,23 @@ function ssg.link(p)
   return "[[" .. p.name .. "|" .. ssg.title(p) .. "]]"
 end
 
---- A link with an icon before its name, on one line: the icon is the picture
+--- A link with an icon before its name, on one line: the icon is the file
 --- images/icons/<name as a slug>.svg ("Google Scholar" -> google-scholar.svg).
---- In a page: ${ssg.iconLink("GitHub", "https://github.com/me")}. (Markdown
---- can't do it: SilverBullet gives a picture inside a link the picture's href.)
+--- In a page: ${ssg.iconLink("GitHub", "https://github.com/me")}. The SVG goes
+--- into the page itself, so that it takes the link's colour.
 --- @param name string
 --- @param url string
 --- @return string HTML
 function ssg.iconLink(name, url)
-  return '<a href="' .. ssg.escape(url) .. '"><img src=".fs/images/icons/' .. ssg.slug(name)
-    .. '.svg" alt="">' .. ssg.escape(name) .. '</a>'
+  local svg = encoding.utf8Decode(space.readFile("images/icons/" .. ssg.slug(name) .. ".svg")):match("<svg.*</svg>")
+  return '<a class="icon" href="' .. ssg.escape(url) .. '">' .. svg .. ssg.escape(name) .. "</a>"
+end
+
+--- The CSS in the `space-style` block of a page.
+--- @param page string
+--- @return string
+function ssg.style(page)
+  return space.readPage(page):match("```space%-style\n(.-)\n```")
 end
 
 --- Marks code blocks the same way in every language, for the CSS's `pre .b`
@@ -85,7 +92,7 @@ function ssg.toHtml(md, pageName, root)
   return markCode(toHtml(md, pageName, root))
 end
 
---- Draws a Mermaid diagram with Pele, with the CSS of Library/Site/Diagrams and the headings' font, in a thin weight, inside the picture:
+--- Draws a Mermaid diagram with Pele, with the CSS of Library/Site/Palette and Diagrams and the headings' font, in a thin weight, inside the picture:
 --- a picture can't use the page's fonts.
 --- @param source string Mermaid text
 --- @return string SVG
@@ -94,7 +101,7 @@ function ssg.draw(source)
   -- the boxes to the labels in this font, which is wider than Oxanium, so
   -- they fit with either. The padding leaves room for the glow.
   local svg = pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 }).svg
-  local look = space.readPage("Library/Site/Diagrams"):match("```space%-style\n(.-)\n```")
+  local look = ssg.style("Library/Site/Palette") .. "\n" .. ssg.style("Library/Site/Diagrams")
   local font = "@font-face { font-family: Oxanium; font-weight: 300; src: url(data:font/woff2;base64,"
     .. encoding.base64Encode(space.readFile("fonts/oxanium-light.woff2")) .. "); }\n"
   return (svg:gsub("^<svg[^>]*>", function(tag)

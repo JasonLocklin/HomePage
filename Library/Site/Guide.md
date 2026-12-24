@@ -16,8 +16,9 @@ The build stops with an error that says what to fix, instead of publishing somet
 * two names that make the same file,
 * a diagram Pele can't draw,
 * a `${…}` with a Lua error, or a `![[transclusion]]` of something that isn't there,
+* no published page named `index`, or a wrong setting: a `baseUrl` without its last `/`, or a name in `files` that doesn't exist.
 
-A bad date is found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
+The first and the last of these are found before the last build is deleted. After any other error `_site/` is incomplete, without a `feed.xml`, until you fix the page and build again.
 
 # Diagrams
 Write a diagram as a fenced ` ```mermaid ` block:
@@ -74,7 +75,7 @@ This needs Pele, with its bundle downloaded for offline use (**Pele: Download bu
 ## Publishing
 * **One field** decides whether a page is published, when, and whether it is in the lists. It can't be left empty to mean "no date": SilverBullet can't tell an empty field from a missing one, and a forgotten date would publish a draft.
 * **One recent list.** The home page, the Tags page, the feed and backlinks all start from `ssg.recent()`, so `published: true` takes a page off all of them. Otherwise, index pages would list themselves and show up as backlinks everywhere.
-* **An error, not a workaround.** For a bad date, two names for one file, a broken diagram or a tag without a section, the build stops and says what to fix. That is less code than handling each case, and you can't miss it.
+* **An error, not a workaround.** For a bad date, two names for one file, or a broken diagram, the build stops and says what to fix. That is less code than handling each case, and you can't miss it.
 
 ## Names and links
 * **One slug function** makes file names, header ids and `#anchors`, so they agree. It keeps letters such as Polish `ż`: without them, `Zażółć` would become `za`.

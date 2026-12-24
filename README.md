@@ -16,6 +16,7 @@ This folder is the SilverBullet space: its Git sync needs the space at the top o
 | `images/`, `Jason_Locklin_Resume.pdf` | Files that pages use |
 | `Library/Config.md` | Site settings: title, description, address |
 | `Library/JasonLocklin/Site Generator.md` | The generator, a shared library. Don't edit it here |
+| `Library/Site/Palette.md` | The colours of the site, the feed, the diagrams and the editor |
 | `Library/Site/Templates.md` | The HTML layout, the CSS (light text on warm grey with an amber accent, like an old terminal) and the outside of the feed |
 | `Library/Site/Extras.md`, `Diagrams.md` | What this site adds to the generator: icon links, marked code blocks, the look of diagrams |
 | `Library/Site/Guide.md` | How to write pages, and what the generator can't do |
@@ -52,7 +53,8 @@ mastodon: https://mastodon.social/@example/1234567890
   Markdown links only for other sites. Pictures: `![Alt text](images/name.png)`.
 - The file name becomes the address: `Pages/R language` is `/pages/r-language.html`.
 - **A link with an icon**, on any page: `${ssg.iconLink("GitHub", "https://github.com/JasonLocklin")}`. The icon is
-  `images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with `fill="#ffb000"`.
+  `images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with
+  `fill="currentColor"`, which is the colour of the link.
 
 `Library/Site/Guide.md` lists the other rules.
 
