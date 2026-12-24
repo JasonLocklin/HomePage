@@ -1,5 +1,5 @@
 # The built site: rebuild it with the Site: Build command
-space/_site/
+/_site/
 
 # Editor swap and backup files
 *.swp

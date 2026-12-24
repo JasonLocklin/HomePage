@@ -2,27 +2,26 @@
 
 My personal website. I write it in [SilverBullet](https://silverbullet.md), and a small Space Lua
 [site generator](https://github.com/JasonLocklin/silverbullet-libraries) turns the pages into a static site. The site has
-no JavaScript, no web fonts and no requests to other sites.
+no JavaScript and no requests to other sites.
 
 ## What is where
 
+This folder is the SilverBullet space: its Git sync needs the space at the top of the repository.
+
 | Path | What it is |
 |---|---|
-| `space/` | The SilverBullet space. Every page of the site is a Markdown page here |
-| `space/index.md`, `Pages.md`, `Tags.md` | Index pages. Lua chunks (`${…}`) make their lists and tables at build time |
-| `space/About.md`, `Now.md`, `Uses.md`, `Links.md` | Ordinary pages |
-| `space/Pages/` | The garden's pages |
-| `space/images/`, `space/Jason_Locklin_Resume.pdf` | Files that pages use |
-| `space/Library/Config.md` | Site settings: title, description, address |
-| `space/Library/JasonLocklin/Site Generator.md` | The generator, a shared library. Don't edit it here |
-| `space/Library/Site/Templates.md` | The HTML layout, the CSS (light text on warm grey with an amber accent, like an old terminal) and the outside of the feed |
-| `space/Library/Site/Extras.md`, `Diagrams.md` | What this site adds to the generator: icon links, marked code blocks, the look of diagrams |
-| `space/Library/Site/Guide.md` | How to write pages, and what the generator can't do |
-| `space/Library/Site/New Page.md` | The template for a new page, with every frontmatter field |
-| `space/Library/Site/Amber CRT.md` | The editor's colours |
-| `space/_site/` | The built site (not in git) |
-| `Caddyfile` | A preview server for the built site |
-| `tools/check_site.py` | Checks the built site for broken links and a broken feed |
+| `index.md`, `Pages.md`, `Tags.md` | Index pages. Lua chunks (`${…}`) make their lists and tables at build time |
+| `About.md`, `Now.md`, `Uses.md`, `Links.md` | Ordinary pages |
+| `Pages/` | The garden's pages |
+| `images/`, `Jason_Locklin_Resume.pdf` | Files that pages use |
+| `Library/Config.md` | Site settings: title, description, address |
+| `Library/JasonLocklin/Site Generator.md` | The generator, a shared library. Don't edit it here |
+| `Library/Site/Templates.md` | The HTML layout, the CSS (light text on warm grey with an amber accent, like an old terminal) and the outside of the feed |
+| `Library/Site/Extras.md`, `Diagrams.md` | What this site adds to the generator: icon links, marked code blocks, the look of diagrams |
+| `Library/Site/Guide.md` | How to write pages, and what the generator can't do |
+| `Library/Site/New Page.md` | The template for a new page, with every frontmatter field |
+| `Library/Site/Amber CRT.md` | The editor's colours |
+| `_site/` | The built site (not in git) |
 | `tools/crt_image.py`, `portraits/` | Gives a picture the CRT look (tint, curved corners, scan lines); the portraits' originals |
 | `tools/deploy.sh` | Copies the built site to the web server, if `.env` says where; run hourly by cron |
 
@@ -53,38 +52,31 @@ mastodon: https://mastodon.social/@example/1234567890
   Markdown links only for other sites. Pictures: `![Alt text](images/name.png)`.
 - The file name becomes the address: `Pages/R language` is `/pages/r-language.html`.
 - **A link with an icon**, on any page: `${ssg.iconLink("GitHub", "https://github.com/JasonLocklin")}`. The icon is
-  `space/images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with `fill="#ffb000"`.
+  `images/icons/<name>.svg` (lower case, spaces as `-`: `google-scholar.svg`). A new icon: an SVG with `fill="#ffb000"`.
 
-`space/Library/Site/Guide.md` lists the other rules.
+`Library/Site/Guide.md` lists the other rules.
 
 ## Pictures with the CRT look
 
 The portraits' CRT look is in the picture files, not in the CSS. To give another picture the same look:
 
 ```sh
-uv run --no-project --with pillow --with numpy python tools/crt_image.py original.jpg space/images/name.webp 240
+uv run --no-project --with pillow --with numpy python tools/crt_image.py original.jpg images/name.webp 240
 ```
 
 The last number is the height the page shows the picture at, in CSS pixels; leave it out if the page shows it at its own
-size. Keep the original outside `space/` (like `portraits/`), so it is not published.
+size. Keep the original in `portraits/`: only files that a published page links to are published.
 
 ## Building
 
-1. Run SilverBullet with `space/` as a space, and open it in a browser.
-2. Run **Site: Build** (Ctrl-Alt-b). It writes `space/_site/` in about a second.
+1. Run SilverBullet with this folder as a space, and open it in a browser.
+2. Run **Site: Build** (Ctrl-Alt-b). It writes `_site/` in about a second.
 
 From a shell, `sb lua 'ssg.build()'` does the same. It needs Chrome or Chromium on the SilverBullet server.
 
-Check the result: `python3 tools/check_site.py space/_site`
-
-## Preview
-
-From this folder: `caddy run --config Caddyfile`. Then open `http://<this machine>:8081/` from any computer on the
-network.
-
 ## Publishing
 
-`tools/deploy.sh` copies the last build (`space/_site/`) to the web server with rsync over SSH. It reads `.env` (not in
+`tools/deploy.sh` copies the last build (`_site/`) to the web server with rsync over SSH. It reads `.env` (not in
 git; see `.env.example`): the SSH key, the server and the folder. It refuses to copy when there is no complete build.
 
 On the machine that builds:
