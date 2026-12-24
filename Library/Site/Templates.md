@@ -57,12 +57,26 @@ Only pages with a publish date show their date and tags; each tag links to its s
 ```
 
 # CSS
-The whole stylesheet of the published site, after the old Zola site's Terminus look: warm off-white text on warm dark grey, one amber accent, like an old CRT, for the site name, page titles and links, the reader's own monospace font. Only the amber parts glow, and only the site name, page titles, quotes, code blocks and portraits carry faint scan lines. Code blocks are amber, with brackets in bold and comments dimmed, the same in every language (the generator marks them). Nothing moves. Nothing is loaded from elsewhere. The SilverBullet editor doesn't use it.
+The whole stylesheet of the published site. It refers to the old amber monochrome terminals (Unix terminals, PLATO, 1980s BBSs) without copying any one of them: warm off-white text on warm dark grey, and one amber accent. Three things carry the look, and the rest stays plain and readable:
+
+* **The site name and page titles** are solid amber bars with scan lines, as wide as the words, like a terminal's reverse video. Their letters, and those of the menu and the smaller headings, are Oxanium: squared off, but clean.
+* **Amber text** has a faint glow and no scan lines, which need a solid area: in letters they look like strikethrough.
+* **The text** is in Sono, which looks like a fixed-width font and reads like a proportional one. Code is in iA Writer Mono.
+
+Nothing puts lines or glow on the background. The fonts are files in `fonts/`, listed under `files` in [[Library/Config]], with their licence (SIL Open Font License). Nothing moves. Nothing is loaded from elsewhere. The SilverBullet editor doesn't use this stylesheet.
 
 Every colour shares the amber's hue (38° to 41°), so the page reads as one palette; lines and panels are tints of the text and background colours. Contrast against the background (WCAG AA needs 4.5:1): text 13.4:1, amber 9:1, muted 6.7:1.
 
 ```css
+@font-face { font-family: Sono; src: url(fonts/sono-regular.woff2); font-display: swap; }
+@font-face { font-family: Sono; src: url(fonts/sono-bold.woff2); font-weight: bold; font-display: swap; }
+@font-face { font-family: Oxanium; src: url(fonts/oxanium-semibold.woff2); font-weight: 600; font-display: swap; }
+@font-face { font-family: "iA Writer Mono"; src: url(fonts/ia-writer-mono-regular.woff2); font-display: swap; }
+@font-face { font-family: "iA Writer Mono"; src: url(fonts/ia-writer-mono-bold.woff2); font-weight: bold; font-display: swap; }
 :root {
+  --mono: "iA Writer Mono", ui-monospace, Menlo, Consolas, monospace;
+  --heading: Oxanium, sans-serif;
+  --scan-lines: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .14) 2px 4px);
   --bg: #221e17;                     /* warm dark grey */
   --fg: #efe6d4;                     /* warm off-white */
   --muted: #b2a388;                  /* dates, captions, table heads */
@@ -70,11 +84,11 @@ Every colour shares the amber's hue (38° to 41°), so the page reads as one pal
   --rule: rgb(239 230 212 / .14);    /* lines: --fg, faint */
   --panel: rgb(0 0 0 / .22);         /* code blocks: --bg, darker */
   --glow-color: rgb(255 176 0 / .5);
-  --glow: 0 0 1px var(--accent), 0 0 8px var(--glow-color);   /* phosphor: a tight core and a soft halo */
+  --glow: 0 0 6px rgb(255 176 0 / .25);   /* phosphor: one soft halo, so small text stays sharp */
 }
 body {
   max-width: 49rem; margin: 0 auto; padding: 2rem 1.25rem 3rem;
-  font: 1rem/1.6 ui-monospace, "Fira Code", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font: 1rem/1.6 Sono, var(--mono); overflow-wrap: break-word;   /* a word breaks only when it can't fit on a line */
   color: var(--fg); background: var(--bg);
 }
 
@@ -92,19 +106,21 @@ a.feed svg { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor;
 .skip { position: absolute; left: -100vw; }
 .skip:focus { left: 1rem; top: 1rem; padding: .25rem .5rem; background: var(--bg); }
 
-/* The site name: an amber block */
-header .site {
-  display: inline-block; padding: .2rem .6rem; font-weight: bold; text-decoration: none; text-shadow: none;
-  color: var(--bg); background: var(--accent); box-shadow: 0 0 12px var(--glow-color);
+/* Reverse video: scan lines need a solid area */
+header .site, main > h1:first-child {
+  width: fit-content; padding: .25rem .7rem; font-family: var(--heading); font-weight: 600; text-shadow: none;
+  color: var(--bg); background: var(--accent) var(--scan-lines); box-shadow: 0 0 12px rgb(255 176 0 / .4);
 }
-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 2.5rem; }
+header .site { display: block; font-size: 1.3rem; line-height: 1.3; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 2.5rem; font: 600 1.2rem/1.6 var(--heading); }
 
 h1, h2, h3, h4 { margin: 2rem 0 1rem; line-height: 1.3; }
-h1 { font-size: 1.45rem; color: var(--accent); text-shadow: var(--glow), 0 0 18px rgb(255 176 0 / .25);
-     padding-bottom: .4rem; border-bottom: 3px dotted var(--accent); }
-h2 { font-size: 1.25rem; }
-h3 { font-size: 1.1rem; }
-header .site, h1, blockquote, pre { background-image: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .12) 2px 4px); }
+h1, h2, h3, h4 { font-family: var(--heading); font-weight: 600; }
+h1 { font-size: 1.6rem; }   /* a `# Heading` in the text */
+main > h1:first-child { font-size: 2.2rem; line-height: 1.2; }
+@media (max-width: 40rem) { main > h1:first-child { font-size: 1.75rem; } }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
 
 .date, aside, footer, th, td:first-child { color: var(--muted); }
 blockquote { display: flow-root; margin: 1.5rem 0; padding: .25rem 1rem; border-left: 2px solid var(--accent);
@@ -120,11 +136,11 @@ main h2, main ul, main ol { clear: both; }
 /* Icons in links (ssg.iconLink): images/icons/*.svg, Font Awesome Free (CC BY 4.0), amber in the files */
 img[src*="images/icons/"] { display: inline; height: 1em; margin: 0 .4em 0 0; vertical-align: -.125em; }
 a:has(> img[src*="images/icons/"]) { white-space: nowrap; }  /* the icon stays with its name */
-pre, code { font: inherit; }
+pre, code { font-family: var(--mono); font-size: .95rem; }
 code { color: var(--accent); }
 /* Long lines wrap: a box that scrolls sideways can't be reached by keyboard without a tabindex */
 pre { padding: .75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background-color: var(--panel); border: 1px solid var(--rule);
-      color: var(--accent); text-shadow: 0 0 2px var(--glow-color);   /* a tight glow keeps code sharp */
+      color: var(--accent); text-shadow: 0 0 2px rgb(255 176 0 / .25);   /* a tight glow keeps code sharp */
       clear: both; }   /* below a diagram, not beside it, so code lines keep the full width */
 pre .b { font-weight: 900; color: #ffd27a; }           /* brackets: as heavy as the font goes, the diagrams' light amber */
 pre .c { font-weight: 300; color: #c9a46e; text-shadow: none; }   /* comments: light where the font has it, warm tan, 7:1 */
@@ -147,7 +163,8 @@ img[src*="diagrams/"] { max-height: none; margin: 1.5rem auto; }   /* a tall dia
   :root { --fg: #000; --muted: #444; --accent: #000; --bg: #fff; --panel: transparent; --glow-color: transparent; }
   * { text-shadow: none !important; }
   nav, .skip { display: none; }
-  header .site, pre .b, pre .c { color: #000; background: none; }   /* browsers leave backgrounds out, so no light text */
+  header .site, main > h1:first-child, pre .b, pre .c { color: #000; background: none; box-shadow: none; }
+  header .site, main > h1:first-child { padding: 0; }   /* browsers leave backgrounds out, so no light text */
 }
 ```
 

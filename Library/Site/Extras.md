@@ -85,17 +85,20 @@ function ssg.toHtml(md, pageName, root)
   return markCode(toHtml(md, pageName, root))
 end
 
---- Draws a Mermaid diagram with Pele, with the CSS of Library/Site/Diagrams inside the picture.
+--- Draws a Mermaid diagram with Pele, with the CSS of Library/Site/Diagrams and the headings' font, in a thin weight, inside the picture:
+--- a picture can't use the page's fonts.
 --- @param source string Mermaid text
 --- @return string SVG
 function ssg.draw(source)
   -- 340 px fits a 360 px phone; Pele turns wide flowcharts vertical. It sizes
-  -- the boxes to the labels in this font, and the picture shows them in
-  -- --pele-font, a monospace too. The padding leaves room for the glow.
+  -- the boxes to the labels in this font, which is wider than Oxanium, so
+  -- they fit with either. The padding leaves room for the glow.
   local svg = pele.load().render(source, { fontFamily = "monospace", maxWidth = 340, padding = 16 }).svg
   local look = space.readPage("Library/Site/Diagrams"):match("```space%-style\n(.-)\n```")
+  local font = "@font-face { font-family: Oxanium; font-weight: 300; src: url(data:font/woff2;base64,"
+    .. encoding.base64Encode(space.readFile("fonts/oxanium-light.woff2")) .. "); }\n"
   return (svg:gsub("^<svg[^>]*>", function(tag)
-    return tag .. "<style><![CDATA[" .. look .. "]]></style>"
+    return tag .. "<style><![CDATA[" .. font .. look .. "]]></style>"
   end))
 end
 ```

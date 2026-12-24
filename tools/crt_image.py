@@ -1,5 +1,5 @@
-"""Make a picture look like a small CRT screen: a light warm tint, a tube's curved corners, faint scan lines and
-darker edges. The corners, lines and edges are transparent, so the page shows through.
+"""Make a picture look like a small CRT screen: an amber tint with a soft glow, a tube's curved corners, scan lines
+and darker edges. The corners, lines and edges are transparent, so the page shows through.
 
     uv run --no-project --with pillow --with numpy python tools/crt_image.py IN OUT.webp [SHOWN_HEIGHT]
 
@@ -10,25 +10,20 @@ profile1 is shown 208 high, profile2 240.
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 def tint(rgb):
-    """The CSS filter sepia(.35) saturate(1.4) brightness(.95), step by step as browsers do it."""
-    a, s = 0.35, 1.4
-    sepia = np.array([
-        [1 - .607 * a, .769 * a, .189 * a],
-        [.349 * a, 1 - .314 * a, .168 * a],
-        [.272 * a, .534 * a, 1 - .869 * a],
-    ])
-    saturate = np.array([
-        [.213 + .787 * s, .715 - .715 * s, .072 - .072 * s],
-        [.213 - .213 * s, .715 + .285 * s, .072 - .072 * s],
-        [.213 - .213 * s, .715 - .715 * s, .072 + .928 * s],
-    ])
-    for matrix in (sepia, saturate):
-        rgb = np.clip(rgb @ matrix.T, 0, 1)
-    return rgb * .95
+    """Amber by brightness, like a monochrome tube: near black, brown, amber, warm cream."""
+    brightness = rgb @ [.299, .587, .114]
+    shades = np.array([[.03, .02, .01], [.5, .39, .25], [.91, .79, .59], [.97, .93, .83]])
+    return np.dstack([np.interp(brightness, [0, .4, .8, 1], shade) for shade in shades.T])
+
+
+def bloom(rgb, radius):
+    """Bright parts light up what is around them."""
+    halo = Image.fromarray(np.round(rgb * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))
+    return 1 - (1 - rgb) * (1 - .1 * np.asarray(halo) / 255)
 
 
 def opacity(w, h, shown_height, k=4):
@@ -38,8 +33,8 @@ def opacity(w, h, shown_height, k=4):
     rx, ry = .14 * w, .12 * h
     cx, cy = np.clip(x, rx, w - rx), np.clip(y, ry, h - ry)
     corners = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
-    # Scan lines: in every 3 CSS pixels, 2 opaque and 1 at 80%
-    lines = np.where((y * shown_height / h) % 3 < 2, 1, .8)
+    # Scan lines: in every 3 CSS pixels, 2 opaque and 1 at 65%
+    lines = np.where((y * shown_height / h) % 3 < 2, 1, .65)
     # Vignette: opaque to 55% of the way to the corners, then fading to 55% at them
     t = np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)) / np.sqrt(2)
     vignette = 1 - .45 * np.clip((t - .55) / .45, 0, 1)
@@ -49,8 +44,9 @@ def opacity(w, h, shown_height, k=4):
 
 def main(source, target, shown_height=None):
     picture = Image.open(source).convert("RGB")
-    rgb = tint(np.asarray(picture) / 255)
-    alpha = opacity(picture.width, picture.height, float(shown_height or picture.height))
+    shown_height = float(shown_height or picture.height)
+    rgb = bloom(tint(np.asarray(picture) / 255), radius=4 * picture.height / shown_height)
+    alpha = opacity(picture.width, picture.height, shown_height)
     rgba = np.dstack([rgb, alpha])
     Image.fromarray(np.round(rgba * 255).astype(np.uint8), "RGBA").save(target, quality=85, method=6)
 
