@@ -21,7 +21,7 @@ This folder is the SilverBullet space: its Git sync needs the space at the top o
 | `Library/Site/Guide.md` | How to write pages, and what the generator can't do |
 | `Library/Site/New Page.md` | The template for a new page, with every frontmatter field |
 | `Library/Site/Amber CRT.md` | The editor's colours |
-| `_site/` | The built site (not in git) |
+| `_site/` | The built site. Don't edit it: **Site: Build** replaces it, and SilverBullet commits each build |
 | `tools/crt_image.py`, `portraits/` | Gives a picture the CRT look (tint, curved corners, scan lines); the portraits' originals |
 | `tools/deploy.sh` | Copies the built site to the web server, if `.env` says where; run hourly by cron |
 
